@@ -1,882 +1,1728 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2025大阪楓年祭散策旅圖</title>
-    <!-- 載入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 載入 Noto Serif TC (明體) 字體 -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        /* 設定主要字體為明體，並加入優雅的襯線字體作為備用 */
-        body {
-            font-family: 'Noto Serif TC', 'Georgia', 'Times New Roman', Times, serif;
-            color: #333;
-            overflow-x: hidden; /* 防止滾動條 */
-            /* 楓葉色漸層背景動畫 */
-            background: linear-gradient(45deg, #fcf8f3, #fff5eb, #fff0e6, #fcece6);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-        }
-        
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        
-        /* 楓葉飄落特效的 CSS */
-        .maple-fall-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 10;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>決鬥吧 當選預測 | 2026 街機對決版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --p1-color: #00d2ff;
+      --p1-glow: rgba(0, 210, 255, 0.75);
+      --p1-dark: #062846;
+      --p2-color: #00ff66;
+      --p2-glow: rgba(0, 255, 102, 0.75);
+      --p2-dark: #063b1c;
+      --gold-color: #ffd700;
+      --neon-pink: #ff2a85;
+      --arcade-bg: #090814;
+    }
 
-        .maple-leaf {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background-color: #e53e3e; /* 楓葉紅 */
-            clip-path: polygon(50% 0%, 100% 30%, 80% 100%, 20% 100%, 0% 30%); /* 簡單的五角形楓葉形狀 */
-            opacity: 0;
-            /* 動畫名稱將由 JS 動態指定 */
-        }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
 
-        /* 大標題動態效果 */
-        .animated-title {
-            animation: titleFloat 6s ease-in-out infinite;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-            background: linear-gradient(90deg, #b91c1c, #c2410c, #b91c1c);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 5s linear infinite, titleFloat 6s ease-in-out infinite;
-        }
+    body {
+      margin: 0;
+      background-color: var(--arcade-bg);
+      color: #f8fafc;
+      font-family: 'DotGothic16', 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      image-rendering: pixelated;
+    }
 
-        @keyframes titleFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
+    .font-arcade {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
 
-        @keyframes shine {
-            to {
-                background-position: 200% center;
-            }
-        }
+    .font-pixel-zh {
+      font-family: 'DotGothic16', 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.04em;
+    }
 
-        /* 紅框閃爍特效 */
-        @keyframes flash {
-            0%, 100% { border-color: #e53e3e; box-shadow: 0 0 10px rgba(229, 62, 62, 0.8); }
-            50% { border-color: #f6e05e; box-shadow: 0 0 20px rgba(246, 224, 94, 0.9); }
-        }
+    /* CRT Scanlines Overlay */
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.03)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
 
-        .flashing-border {
-            border: 3px solid transparent;
-            animation: flash 1.5s infinite alternate;
-        }
+    /* Screen Shake Animation */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-7px, 5px) rotate(-0.6deg); }
+      30% { transform: translate(7px, -5px) rotate(0.6deg); }
+      45% { transform: translate(-6px, -4px) rotate(-0.4deg); }
+      60% { transform: translate(6px, 4px) rotate(0.4deg); }
+      75% { transform: translate(-3px, 3px) rotate(-0.2deg); }
+    }
 
-        /* 交通卡片專屬樣式 */
-        .transport-card {
-            background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);
-            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-            padding: 1rem; /* 增加內邊距 */
-            border-radius: 0.75rem; /* 圓角 */
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 輕微陰影 */
-        }
+    .shake-active {
+      animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
 
-        .transport-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(229, 62, 62, 0.15);
-        }
-        
-        /* 飛機卡片專屬樣式 */
-        .flight-card {
-            border-left: 5px solid #e53e3e;
-        }
+    /* Neon Flash Overlay */
+    @keyframes flashFade {
+      0% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
 
-        .transport-line {
-            position: relative;
-            height: 2px;
-            background-color: #e53e3e;
-            margin-top: 10px;
-            flex-grow: 1;
-        }
+    .flash-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      opacity: 0;
+    }
 
-        /* 交通線路黃色標籤 */
-        .transport-label {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            white-space: nowrap;
-            padding: 4px 12px;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            background-color: #f6e05e; /* 亮黃色背景 */
-            color: #333;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            max-width: 90%; 
-            text-overflow: ellipsis;
-            overflow: hidden;
-        }
+    .flash-trigger {
+      animation: flashFade 0.45s ease-out forwards;
+    }
 
-        /* ----------------------- 側邊欄新樣式 (Side Menu) ----------------------- */
-        #sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 5rem; /* 預設寬度 (收合狀態) */
-            /* 【修正 1】背景透明度調整為 75% */
-            background-color: rgba(255, 255, 255, 0.75); 
-            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.05);
-            display: flex;
-            flex-direction: column;
-            /* 調整 padding-top，讓捲動時不影響最上方內容 */
-            padding-top: 1rem; 
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            /* 【修正 2】允許垂直滾動，解決內容被卡住的問題 */
-            overflow-y: auto; 
-            overflow-x: hidden; /* 防止水平滾動條出現 */
-            z-index: 50;
-            border-right: 1px solid rgba(229, 62, 62, 0.1);
-        }
+    /* Pixel Border Box */
+    .pixel-panel {
+      background: rgba(14, 15, 34, 0.9);
+      border: 3px solid #3b426e;
+      box-shadow:
+        0 0 0 2px #070812,
+        inset 0 0 18px rgba(0, 0, 0, 0.65),
+        0 6px 20px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
 
-        #sidebar:hover {
-            width: 16rem; /* 展開寬度 */
-        }
+    .pixel-panel-blue {
+      border-color: var(--p1-color);
+      box-shadow: 0 0 16px rgba(0, 210, 255, 0.35), inset 0 0 16px rgba(0, 210, 255, 0.15);
+    }
 
-        .sidebar-item {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem; /* 增加水平內距 */
-            cursor: pointer;
-            transition: all 0.3s ease;
-            white-space: nowrap;
-            border-left: 4px solid transparent;
-            margin-bottom: 0.5rem;
-        }
+    .pixel-panel-green {
+      border-color: var(--p2-color);
+      box-shadow: 0 0 16px rgba(0, 255, 102, 0.35), inset 0 0 16px rgba(0, 255, 102, 0.15);
+    }
 
-        .sidebar-item:hover {
-            background-color: #fff7ed; /* 淺橘色背景 */
-            border-left-color: #fdba74;
-        }
+    .pixel-panel-battle {
+      border-color: #ff2a85;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.32), inset 0 0 14px rgba(255, 42, 133, 0.12);
+    }
 
-        .sidebar-item.active {
-            background-color: #fff1f2; /* 淺紅色背景 */
-            border-left-color: #e53e3e; /* 楓葉紅指示條 */
-        }
+    /* Arcade Buttons */
+    .arcade-btn {
+      position: relative;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 #1e293b, 0 0 12px rgba(255, 255, 255, 0.2);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
 
-        .sidebar-item.active .sidebar-text-day {
-            color: #c53030;
-            font-weight: 800;
-        }
+    .arcade-btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
 
-        .sidebar-icon-container {
-            min-width: 2rem;
-            height: 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 1.5rem;
-            border-radius: 50%;
-            background-color: #f3f4f6;
-            transition: background-color 0.3s;
-        }
+    .arcade-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1e293b;
+    }
 
-        .sidebar-item.active .sidebar-icon-container {
-            background-color: #fed7aa; /* Active icon bg */
-            color: #c53030;
-        }
+    /* VS Emblem Pulse */
+    @keyframes vsPulse {
+      0%, 100% {
+        transform: scale(1) rotate(-3deg);
+        text-shadow: 0 0 10px #ff2a85, 0 0 24px #ffd700, 3px 3px 0 #7c0a3b;
+      }
+      50% {
+        transform: scale(1.12) rotate(3deg);
+        text-shadow: 0 0 18px #ffd700, 0 0 36px #ff2a85, 3px 3px 0 #7c0a3b;
+      }
+    }
 
-        .sidebar-text {
-            opacity: 0;
-            transform: translateX(-10px);
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        }
+    .vs-emblem {
+      animation: vsPulse 1.4s infinite ease-in-out;
+    }
 
-        #sidebar:hover .sidebar-text {
-            opacity: 1;
-            transform: translateX(0);
-        }
-        
-        .sidebar-text-day {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #4b5563;
-        }
+    /* Fighter Idle & Action Animations */
+    @keyframes fighterIdle {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-5px) scaleY(1.03); }
+    }
 
-        .sidebar-text-date {
-            font-size: 0.8rem;
-            color: #9ca3af;
-        }
+    @keyframes fighterAttackRight {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(36px) scale(1.16) rotate(4deg); }
+      70% { transform: translateX(18px) scale(1.08); }
+      100% { transform: translateX(0) scale(1); }
+    }
 
-        /* ----------------------- 主內容佈局調整 ----------------------- */
-        .main-container {
-            margin-left: 5rem; /* 配合側邊欄預設寬度 */
-            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            min-height: 100vh;
-            /* 主內容區域改為 Flex 佈局，實現垂直置中 */
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center; /* 垂直置中 */
-            padding-top: 0; /* 移除頂部留白 */
-        }
-        
-        /* ----------------------- 行程內容區 ----------------------- */
-        #itinerary-content {
-            width: 100%;
-            max-width: 56rem; /* max-w-4xl */
-            /* 【修正 3】背景透明度調整為 75% */
-            background-color: rgba(255, 255, 255, 0.75); 
-            padding: 2.5rem;
-            border-radius: 1.5rem;
-            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
-            margin-top: 2rem;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
-            display: none; /* 讓 JS 完全控制顯隱 */
-        }
+    @keyframes fighterAttackLeft {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(-36px) scale(1.16) rotate(-4deg); }
+      70% { transform: translateX(-18px) scale(1.08); }
+      100% { transform: translateX(0) scale(1); }
+    }
 
-        #itinerary-content.show {
-            opacity: 1;
-            transform: translateY(0);
-            display: block;
-        }
+    @keyframes fighterHurt {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      25% { transform: translateX(-12px) rotate(-6deg); filter: brightness(2.5) hue-rotate(90deg); }
+      50% { transform: translateX(10px) rotate(5deg); filter: brightness(0.6); }
+      75% { transform: translateX(-8px); filter: brightness(2); }
+    }
 
-        /* ----------------------- 路線圖樣式 (Timeline) ----------------------- */
-        .timeline-container {
-            position: relative;
-            margin-top: 2rem;
-        }
+    .sprite-idle {
+      animation: fighterIdle 0.85s infinite steps(2, end);
+    }
 
-        /* 垂直連接線 */
-        .timeline-line {
-            position: absolute;
-            left: 23px; /* 調整以對齊圖示中心 (圖示寬約 48px) */
-            top: 24px; 
-            width: 2px;
-            background-color: #fed7aa; 
-            z-index: 0;
-        }
+    .sprite-attack-p1 {
+      animation: fighterAttackRight 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        /* 單一行程項目容器 */
-        .timeline-item {
-            position: relative;
-            padding-left: 4.5rem; 
-            padding-bottom: 2.5rem; 
-            min-height: 6rem;
-        }
-        
-        /* 圖示容器 */
-        .timeline-icon {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 3rem; 
-            height: 3rem; 
-            background-color: white;
-            border-radius: 1rem;
-            border: 2px solid #fed7aa; 
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10; 
-            transition: transform 0.3s ease-in-out;
-        }
-        
-        .timeline-item:hover .timeline-icon {
-            transform: scale(1.1) rotate(-5deg);
-            border-color: #fca5a5; /* Hover red border */
-        }
+    .sprite-attack-p2 {
+      animation: fighterAttackLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        /* 讓內容卡片與圖示對齊 */
-        .timeline-content-card {
-            width: 100%;
-            transition: all 0.3s ease;
-            position: relative; /* 為了讓內部的時間絕對定位 */
-            overflow: visible; /* 允許時間標籤突出 */
-        }
+    .sprite-hurt {
+      animation: fighterHurt 0.5s ease-in-out;
+    }
 
-        /* 讓時間顯示在卡片左上角，壓在邊框上 */
-        .timeline-time-box {
-            position: absolute;
-            top: -0.85rem; /* 向上移動以覆蓋邊框 */
-            left: 1rem; /* 從左側留出一點距離 */
-            padding: 2px 12px;
-            background-color: #fef08a; 
-            border-radius: 9999px;
-            font-weight: 700;
-            font-size: 0.85rem;
-            color: #854d0e;
-            z-index: 20; /* 確保在卡片上方 */
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-        }
+    /* Floating Score Popup */
+    @keyframes floatScore {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.7);
+      }
+      30% {
+        opacity: 1;
+        transform: translateY(-24px) scale(1.25);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-64px) scale(1);
+      }
+    }
 
-        /* 收合內容動畫 */
-        .collapsible-content {
-            overflow: hidden;
-            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
-        }
-        
-        .toggle-icon {
-            transition: transform 0.3s;
-        }
-        
-        .accordion-header.active .toggle-icon {
-            transform: rotate(180deg);
-        }
-    </style>
+    .floating-callout {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      animation: floatScore 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 0 0 12px currentColor;
+    }
+
+    /* Neon Light Beams */
+    @keyframes beamSweep {
+      0%, 100% { transform: rotate(-16deg) scaleY(1); opacity: 0.16; }
+      50% { transform: rotate(16deg) scaleY(1.1); opacity: 0.32; }
+    }
+
+    .light-beam {
+      position: fixed;
+      top: -10%;
+      width: 140px;
+      height: 130vh;
+      pointer-events: none;
+      z-index: 1;
+      transform-origin: top center;
+      animation: beamSweep 7s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090814;
+      border-left: 2px solid #282c4a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border: 2px solid #090814;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00d2ff;
+    }
+  </style>
 </head>
-<body class="min-h-screen">
-    <!-- 楓葉飄落容器 -->
-    <div id="maple-fall-container" class="maple-fall-container"></div>
-    
-    <!-- 側邊欄 (Side Menu) -->
-    <nav id="sidebar">
-        <!-- Day tabs will be inserted here by JavaScript -->
-    </nav>
+<body class="min-h-screen relative">
+  <!-- Background Canvas (Night Market Skyline & Particle Explosions) -->
+  <canvas id="fx-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-    <!-- 主內容區 -->
-    <main class="main-container relative z-20 px-4">
-        
-        <!-- 主標題區 (固定顯示) -->
-        <!-- 初始設為 display: block，由 JS 控制切換 -->
-        <header class="text-center transition-all duration-500" id="main-header" style="display: block;">
-            <h1 class="text-5xl md:text-7xl font-extrabold leading-tight tracking-wider animated-title" style="letter-spacing: 0.1em; line-height: 1.3;">
-                <!-- 【修正】標題分行 -->
-                2025 大阪楓年祭<br>
-                散策旅圖
-            </h1>
-            <!-- 這裡移除了 font-serif 類別，讓它繼承 body 的 Noto Serif TC 設定 -->
-            <p class="text-xl md:text-2xl mt-6 text-gray-700 italic">
-                我好想好想飛 <span class="inline-block text-red-500 animate-pulse">🍁</span> 逃進那個楓狂世界
-            </p>
-        </header>
+  <!-- Sweeping Stage Spotlights -->
+  <div class="light-beam left-[12%]" style="background: linear-gradient(to bottom, rgba(0,210,255,0.45), transparent);"></div>
+  <div class="light-beam right-[12%]" style="background: linear-gradient(to bottom, rgba(0,255,102,0.45), transparent); animation-delay: -3.5s;"></div>
 
-        <!-- 行程內容區 (點擊側邊欄後顯示) -->
-        <div id="itinerary-content">
-            <!-- Content will be inserted here by JavaScript -->
+  <!-- Screen Flash Overlay -->
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <!-- CRT Scanlines Overlay -->
+  <div id="crt-overlay" class="crt-overlay"></div>
+
+  <!-- Main App Wrapper -->
+  <div id="app-shell" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 pb-16 pt-3">
+
+    <!-- Top Arcade Marquee Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-950/90 border-2 border-amber-400/80 px-3 py-2 rounded-lg shadow-[0_0_20px_rgba(255,215,0,0.25)]">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block px-2 py-0.5 bg-rose-600 text-white text-xs font-arcade rounded animate-pulse">INSERT COIN</span>
+        <h1 class="text-lg sm:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-emerald-300 drop-shadow-[0_2px_0_rgba(0,0,0,1)]">
+          決鬥吧 當選預測
+        </h1>
+        <span class="hidden md:inline-block text-xs text-amber-300/90 bg-amber-950/70 border border-amber-500/40 px-2 py-0.5 rounded">
+          2026 (民國115年) 全台22縣市長對決
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="toggle-sound-btn" class="arcade-btn bg-indigo-700 text-white text-xs px-2.5 py-1.5 rounded font-bold flex items-center gap-1">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">音效 ON</span>
+        </button>
+        <button id="toggle-crt-btn" class="arcade-btn bg-slate-800 text-cyan-200 text-xs px-2.5 py-1.5 rounded font-bold">
+          📺 CRT掃描線
+        </button>
+        <button id="toggle-edit-btn" class="arcade-btn bg-amber-600 text-slate-950 text-xs px-2.5 py-1.5 rounded font-black">
+          ✏️ 編輯預測名單
+        </button>
+      </div>
+    </header>
+
+    <!-- Fighting Game HUD Arena -->
+    <section class="pixel-panel rounded-xl p-3 sm:p-4 mb-4 overflow-hidden">
+      <!-- Top Row: Health / Score Gauges & VS -->
+      <div class="grid grid-cols-12 items-center gap-2 sm:gap-3">
+        <!-- P1 Score & Info (Left - Blue) -->
+        <div class="col-span-5 flex flex-col">
+          <div class="flex items-end justify-between mb-1">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 bg-cyan-500 text-slate-950 font-arcade text-[10px] sm:text-xs font-bold rounded">P1</span>
+              <span class="text-base sm:text-xl font-black text-cyan-300 drop-shadow-[0_0_8px_rgba(0,210,255,0.8)]">葉秉杰</span>
+              <span class="hidden sm:inline text-xs text-cyan-200/80">(藍色系)</span>
+            </div>
+            <div class="text-right">
+              <span id="p1-score" class="font-arcade text-xl sm:text-3xl text-cyan-300 drop-shadow-[0_0_10px_rgba(0,210,255,0.9)]">0</span>
+              <span class="text-xs text-cyan-200 ml-0.5">PT</span>
+            </div>
+          </div>
+          <!-- P1 Health/Power Bar -->
+          <div class="h-5 sm:h-6 bg-slate-950 border-2 border-cyan-400 rounded p-0.5 relative overflow-hidden shadow-[0_0_12px_rgba(0,210,255,0.4)]">
+            <div id="p1-bar" class="h-full bg-gradient-to-r from-blue-700 via-cyan-400 to-white transition-all duration-500 ease-out rounded-sm" style="width: 0%;"></div>
+            <div class="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-arcade text-white/90 mix-blend-difference">
+              <span>BLUE FORCE</span>
+              <span id="p1-accuracy">0/0</span>
+            </div>
+          </div>
         </div>
+
+        <!-- Center Round & VS -->
+        <div class="col-span-2 flex flex-col items-center justify-center text-center">
+          <div class="text-[10px] sm:text-xs font-arcade text-amber-300 tracking-tighter mb-0.5">OPENED</div>
+          <div class="bg-slate-950 border-2 border-amber-400 px-2 py-0.5 rounded text-xs sm:text-sm font-arcade text-white shadow-[0_0_10px_rgba(255,215,0,0.4)]">
+            <span id="opened-count">0</span>/22
+          </div>
+          <div class="vs-emblem font-arcade text-xl sm:text-3xl font-black text-amber-300 mt-1 select-none">VS</div>
+        </div>
+
+        <!-- P2 Score & Info (Right - Green) -->
+        <div class="col-span-5 flex flex-col">
+          <div class="flex items-end justify-between mb-1">
+            <div class="text-left">
+              <span id="p2-score" class="font-arcade text-xl sm:text-3xl text-emerald-300 drop-shadow-[0_0_10px_rgba(0,255,102,0.9)]">0</span>
+              <span class="text-xs text-emerald-200 ml-0.5">PT</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="hidden sm:inline text-xs text-emerald-200/80">(綠色系)</span>
+              <span class="text-base sm:text-xl font-black text-emerald-300 drop-shadow-[0_0_8px_rgba(0,255,102,0.8)]">林學淵</span>
+              <span class="px-1.5 py-0.5 bg-emerald-400 text-slate-950 font-arcade text-[10px] sm:text-xs font-bold rounded">P2</span>
+            </div>
+          </div>
+          <!-- P2 Health/Power Bar -->
+          <div class="h-5 sm:h-6 bg-slate-950 border-2 border-emerald-400 rounded p-0.5 relative overflow-hidden shadow-[0_0_12px_rgba(0,255,102,0.4)]">
+            <div id="p2-bar" class="h-full bg-gradient-to-l from-emerald-700 via-emerald-400 to-white transition-all duration-500 ease-out rounded-sm ml-auto" style="width: 0%;"></div>
+            <div class="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-arcade text-white/90 mix-blend-difference">
+              <span id="p2-accuracy">0/0</span>
+              <span>GREEN STORM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Pixel Fighter Arena Strip -->
+      <div class="mt-3 pt-2 border-t border-slate-700/80 grid grid-cols-12 items-center gap-2 relative">
+        <!-- P1 Pixel Fighter -->
+        <div class="col-span-4 sm:col-span-3 flex items-center gap-2">
+          <div id="p1-sprite-box" class="sprite-idle relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center bg-cyan-950/60 border-2 border-cyan-400/70 rounded-lg shadow-[0_0_14px_rgba(0,210,255,0.4)]">
+            <!-- Custom SVG Pixel Art Blue Fighter -->
+            <svg viewBox="0 0 16 16" class="w-14 h-14 sm:w-16 sm:h-16" shape-rendering="crispEdges">
+              <!-- Aura -->
+              <rect x="3" y="1" width="10" height="14" fill="#00d2ff" opacity="0.15"/>
+              <!-- Headband -->
+              <rect x="5" y="2" width="6" height="1" fill="#ffffff"/>
+              <rect x="3" y="2" width="2" height="1" fill="#00d2ff"/>
+              <rect x="2" y="3" width="2" height="1" fill="#00d2ff"/>
+              <!-- Hair & Face -->
+              <rect x="5" y="1" width="6" height="1" fill="#1e293b"/>
+              <rect x="5" y="3" width="6" height="3" fill="#fed7aa"/>
+              <rect x="9" y="4" width="1" height="1" fill="#0f172a"/>
+              <!-- Gi (Blue Martial Arts Uniform) -->
+              <rect x="4" y="6" width="8" height="5" fill="#0284c7"/>
+              <rect x="6" y="6" width="4" height="2" fill="#38bdf8"/>
+              <!-- Belt -->
+              <rect x="4" y="9" width="8" height="1" fill="#facc15"/>
+              <!-- Punching Fist & Energy -->
+              <rect x="11" y="7" width="3" height="2" fill="#fed7aa"/>
+              <rect x="14" y="6" width="2" height="4" fill="#38bdf8"/>
+              <!-- Pants & Boots -->
+              <rect x="4" y="11" width="3" height="3" fill="#0369a1"/>
+              <rect x="9" y="11" width="3" height="3" fill="#0369a1"/>
+              <rect x="3" y="14" width="4" height="1" fill="#e2e8f0"/>
+              <rect x="9" y="14" width="4" height="1" fill="#e2e8f0"/>
+            </svg>
+          </div>
+          <div class="hidden sm:block text-xs leading-tight">
+            <div class="text-cyan-300 font-bold">藍軍戰士</div>
+            <div id="p1-status-text" class="text-slate-300 text-[11px] mt-0.5">待機蓄力中...</div>
+          </div>
+        </div>
+
+        <!-- Center Live Battle Commentary Ticker -->
+        <div class="col-span-4 sm:col-span-6 text-center px-1">
+          <div id="battle-banner" class="bg-slate-950/90 border-2 border-amber-400/70 rounded-lg py-2 px-3 shadow-inner">
+            <div id="banner-title" class="text-xs sm:text-sm md:text-base font-black text-amber-300 tracking-wide">
+              ⚡ 點擊下方各縣市候選人開始開票對決！
+            </div>
+            <div id="banner-sub" class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+              兩位預測共有 <span class="text-pink-400 font-bold">9 個激戰分歧區</span> 與 <span class="text-amber-300 font-bold">12 個共識區</span>（南投縣待選）
+            </div>
+          </div>
+        </div>
+
+        <!-- P2 Pixel Fighter -->
+        <div class="col-span-4 sm:col-span-3 flex items-center justify-end gap-2">
+          <div class="hidden sm:block text-xs text-right leading-tight">
+            <div class="text-emerald-300 font-bold">綠軍疾風</div>
+            <div id="p2-status-text" class="text-slate-300 text-[11px] mt-0.5">待機蓄力中...</div>
+          </div>
+          <div id="p2-sprite-box" class="sprite-idle relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center bg-emerald-950/60 border-2 border-emerald-400/70 rounded-lg shadow-[0_0_14px_rgba(0,255,102,0.4)]">
+            <!-- Custom SVG Pixel Art Green Fighter (Facing Left) -->
+            <svg viewBox="0 0 16 16" class="w-14 h-14 sm:w-16 sm:h-16" shape-rendering="crispEdges">
+              <!-- Aura -->
+              <rect x="3" y="1" width="10" height="14" fill="#00ff66" opacity="0.15"/>
+              <!-- Headband -->
+              <rect x="5" y="2" width="6" height="1" fill="#ffffff"/>
+              <rect x="11" y="2" width="2" height="1" fill="#00ff66"/>
+              <rect x="12" y="3" width="2" height="1" fill="#00ff66"/>
+              <!-- Hair & Face -->
+              <rect x="5" y="1" width="6" height="1" fill="#0f172a"/>
+              <rect x="5" y="3" width="6" height="3" fill="#fed7aa"/>
+              <rect x="6" y="4" width="1" height="1" fill="#0f172a"/>
+              <!-- Gi (Green Martial Arts Uniform) -->
+              <rect x="4" y="6" width="8" height="5" fill="#059669"/>
+              <rect x="6" y="6" width="4" height="2" fill="#34d399"/>
+              <!-- Belt -->
+              <rect x="4" y="9" width="8" height="1" fill="#facc15"/>
+              <!-- Punching Fist & Plasma -->
+              <rect x="2" y="7" width="3" height="2" fill="#fed7aa"/>
+              <rect x="0" y="6" width="2" height="4" fill="#4ade80"/>
+              <!-- Pants & Boots -->
+              <rect x="4" y="11" width="3" height="3" fill="#047857"/>
+              <rect x="9" y="11" width="3" height="3" fill="#047857"/>
+              <rect x="3" y="14" width="4" height="1" fill="#e2e8f0"/>
+              <rect x="9" y="14" width="4" height="1" fill="#e2e8f0"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Edit Predictions Notice Banner (Hidden by default) -->
+    <div id="edit-mode-banner" class="hidden mb-4 bg-amber-500/20 border-2 border-amber-400 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-amber-200 text-sm">
+        <span class="text-xl">🛠️</span>
+        <div>
+          <span class="font-black text-amber-300">【預測名單編輯模式已開啟】</span>
+          <span>現在點擊候選人卡片上的「設為葉預測」或「設為林預測」，即可隨時修改雙方預測（包含補齊南投縣）！</span>
+        </div>
+      </div>
+      <button id="done-edit-btn" class="arcade-btn bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded">
+        完成編輯並返回開票
+      </button>
+    </div>
+
+    <!-- Filter & Action Control Bar -->
+    <section class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <!-- Filter Tabs -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-filter="all" class="filter-tab arcade-btn bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-3 py-2 rounded-lg">
+          全部22縣市 (22)
+        </button>
+        <button data-filter="battleground" class="filter-tab arcade-btn bg-slate-800 text-pink-300 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg">
+          🔥 關鍵激戰區 (<span id="count-battleground">9</span>)
+        </button>
+        <button data-filter="consensus" class="filter-tab arcade-btn bg-slate-800 text-cyan-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg">
+          🤝 英雄所見略同 (<span id="count-consensus">12</span>)
+        </button>
+        <button data-filter="unopened" class="filter-tab arcade-btn bg-slate-800 text-slate-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg">
+          ⏳ 尚未開票 (<span id="count-unopened">22</span>)
+        </button>
+      </div>
+
+      <!-- Arcade Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="simulate-btn" class="arcade-btn bg-gradient-to-r from-purple-600 to-pink-600 text-white font-black text-xs sm:text-sm px-3 py-2 rounded-lg">
+          🎲 模擬隨機開票
+        </button>
+        <button id="reset-results-btn" class="arcade-btn bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg">
+          🔄 重置開票
+        </button>
+        <button id="final-ko-btn" class="arcade-btn bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-[0_0_16px_rgba(245,158,11,0.5)]">
+          🏆 結算總分 (FINAL K.O.)
+        </button>
+      </div>
+    </section>
+
+    <!-- 22 Counties & Cities Grid -->
+    <main id="counties-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <!-- Cards injected dynamically by JS -->
     </main>
 
-    <script>
-        // =================================================================
-        // 1. 全域變數宣告 (集中管理，避免重複宣告)
-        // =================================================================
-        let currentDay = null; // 初始為 null，表示沒有選擇任何日期
-        let gravityX = 0;
-        let leafCountMultiplier = 1; 
-        
-        // =================================================================
-        // 2. 旅遊行程資料
-        // =================================================================
-        const itineraryData = [
-            {
-                day: "Day 1",
-                date: "11/29(六)",
-                theme: "台灣高雄 → 日本大阪 → 雅",
-                events: [
-                    { time: "12:00", type: "Preparation", action: "出門 → 買麥當勞帶去機場", location: "高雄 (Kaohsiung)", details: ["爸爸開車前往機場。"] },
-                    { time: "12:30 - 15:00", type: "Procedure", action: "華航櫃檯報到、辦理出境手續", location: "高雄國際機場", details: ["領取機票、托運、出關。"] },
-                    { time: "15:25 - 19:10", type: "Flight", action: "搭乘中華航空 CI176 班機", location: "高雄國際機場 → 關西國際機場", details: ["時差考量：日本時間 (JST) +1 小時。"], isImportant: true }, 
-                    { time: "19:10 - 19:40", type: "Procedure", action: "辦理入境手續", location: "關西國際機場", details: ["啟用 eSIM。", "辦理 VJW (Visit Japan Web) 手續。"] },
-                    { time: "19:40 - 20:40", type: "Action", action: "JR綠色窗口購買票券及IC卡加值", location: "關西國際空港駅", details: ["購買「關西廣域周遊券」。", "領取已劃位車票。", "IC卡加值並購買簡單食物。"], isImportant: true, activityType: "手續辦理" },
-                    { time: "20:46 - 22:03", type: "Transport", method: "JR 特急", number: "HARUKA 56號", cost: "¥2200 (含周遊券內)", duration: "約 1 小時 17 分鐘", steps: [{ from: "関西空港駅", to: "京都駅", serviceName: "HARUKA", serviceNumber: "56號", direction: "往 京都", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "22:10 - 22:20", type: "Transport", method: "地鐵", number: "烏丸線", cost: "¥220", duration: "約 10 分鐘", steps: [{ from: "京都駅", to: "五条駅", serviceName: "烏丸線", serviceNumber: "", direction: "往 国際会館", transfer: { isTransfer: false } }] },
-                    { time: "22:20 - 22:35", type: "Action", action: "步行至住宿地點「雅」", location: "五条駅 → 雅", details: ["步行約 15 分鐘。", "需提早與民宿聯絡，告知入住時間將超過 22:00。"], activityType: "入住" },
-                    { time: "22:35", type: "Action", action: "入住飯店", location: "雅 (Miyabi)", details: ["本日住宿：雅。"] },
-                ]
-            },
-            {
-                day: "Day 2",
-                date: "11/30(日)",
-                theme: "貴船神社 → 鞍馬寺 → 宇治散策",
-                events: [
-                    { time: "06:15 - 06:30", type: "Movement", action: "步行", location: "雅 → 清水五条駅", details: [] },
-                    { time: "06:30 - 06:56", type: "Transport", method: "地鐵", number: "京阪本線 準急行", cost: "¥280", duration: "約 26 分鐘", steps: [{ from: "清水五条駅", to: "出町柳駅", serviceName: "京阪本線", serviceNumber: "準急行", direction: "往 出町柳", transfer: { isTransfer: false, note: "7:17 班次為觀光列車 KIRARA。" } }] },
-                    { time: "07:17 - 07:47", type: "Transport", method: "電鐵", number: "叡山電鐵本線", cost: "¥470", duration: "約 30 分鐘", steps: [{ from: "出町柳駅", to: "貴船口駅", serviceName: "叡山電鐵本線", serviceNumber: "", direction: "往 鞍馬", transfer: { isTransfer: false } }] },
-                    { time: "07:47 - 08:00", type: "Movement", action: "轉乘公車", location: "貴船口駅前", details: ["步行約 4 分鐘至公車站。"] },
-                    { time: "08:00 - 08:05", type: "Transport", method: "公車", number: "京都バス 33號", cost: "¥200", duration: "約 5 分鐘", steps: [{ from: "叡電貴船口駅前", to: "貴船駅", serviceName: "33號公車", serviceNumber: "", direction: "往 貴船", transfer: { isTransfer: false } }] },
-                    { time: "08:05 - 10:00", type: "Activity", action: "參觀貴船神社 (門票 ¥700)", location: "貴船神社", details: ["門票 ¥700。", "神社水籤 ¥200/人。", "川床位可能多收 ¥500。"], isImportant: true, activityType: "賞楓/參拜" },
-                    { time: "10:00 - 10:15", type: "Transport", method: "公車", number: "京都バス 33號", cost: "¥200", duration: "約 15 分鐘", steps: [{ from: "貴船", to: "叡電貴船口駅前", serviceName: "33號公車", serviceNumber: "", direction: "往 叡電貴船口駅前", transfer: { isTransfer: false } }] },
-                    { time: "10:30 - 11:00", type: "Transport", method: "電鐵", number: "叡山電鐵本線", cost: "¥220", duration: "約 30 分鐘", steps: [{ from: "貴船口駅", to: "鞍馬駅", serviceName: "叡山電鐵本線", serviceNumber: "", direction: "往 鞍馬", transfer: { isTransfer: false } }] },
-                    { time: "11:00 - 12:00", type: "Lunch", action: "午餐：Nagomiya Kotengu", location: "鞍馬寺附近", details: ["步行約 10 分鐘。"] },
-                    { time: "12:00 - 13:00", type: "Activity", action: "參觀鞍馬寺 (門票 ¥300) 與搭乘纜車", location: "鞍馬寺", details: ["門票 ¥300。", "纜車 ¥200。"], isImportant: true, activityType: "參拜" },
-                    { time: "13:00 - 14:13", type: "Transport", method: "多段轉乘", number: "電鐵/京阪/JR奈良線", cost: "¥470 + 廣域券", duration: "約 1 小時 13 分鐘", steps: [{ from: "鞍馬駅", to: "出町柳駅", serviceName: "叡山電鐵本線", serviceNumber: "", direction: "往 出町柳", transfer: { isTransfer: true, station: "出町柳駅" } }, { from: "出町柳駅", to: "東福寺駅", serviceName: "京阪本線", serviceNumber: "", direction: "往 淀屋橋", transfer: { isTransfer: true, station: "東福寺駅" } }, { from: "東福寺駅", to: "宇治駅", serviceName: "JR奈良線", serviceNumber: "", direction: "往 城陽/奈良", transfer: { isTransfer: false, note: "廣域券搭乘" } }], isImportant: true },
-                    { time: "14:13 - 14:23", type: "Movement", action: "步行至 中村藤吉(平等院店)", location: "宇治駅 → 中村藤吉", details: ["領取號碼牌。"] },
-                    { time: "14:23 - 17:30", type: "Activity", action: "參觀宇治神社、宇治公園", location: "宇治", details: ["宇治神社", "宇治公園", "17:30 於平等院等待夜間拝観。"], activityType: "參拜/散策" },
-                    { time: "17:30 - 19:20", type: "Activity", action: "平等院夜間特別拝観 (¥2200)", location: "平等院", details: ["門票 ¥700 + 夜間 ¥1500。"], isImportant: true, activityType: "特別拝観" },
-                    { time: "19:20 - 19:50", type: "Dinner", action: "晚餐：宇治周邊", location: "宇治", details: ["尋找在地美食。"] },
-                    { time: "19:50 - 20:00", type: "Transport", method: "多段轉乘", number: "JR奈良線 + 京阪本線", cost: "廣域券 + ¥280", duration: "約 30 分鐘", steps: [{ from: "宇治駅", to: "東福寺駅", serviceName: "JR奈良線", serviceNumber: "", direction: "往 京都", transfer: { isTransfer: true, station: "東福寺駅" } }, { from: "東福寺駅", to: "清水五条駅", serviceName: "京阪本線", serviceNumber: "", direction: "往 出町柳", transfer: { isTransfer: false } }] },
-                    { time: "20:00", type: "Action", action: "回到住宿地點「雅」", location: "雅", details: [] },
-                ]
-            },
-            {
-                day: "Day 3",
-                date: "12/1(一)",
-                theme: "清水寺賞楓 → 銀閣寺 → 哲學之道 → 和歌山",
-                events: [
-                    { time: "06:00 - 06:30", type: "Movement", action: "步行至清水寺", location: "雅 → 清水寺", details: ["路程約 26 分鐘。"] },
-                    { time: "06:30 - 09:20", type: "Activity", action: "參觀清水寺 (門票 ¥500)", location: "清水寺", details: ["門票 ¥500。", "清水舞台賞楓。"], isImportant: true, activityType: "賞楓/參拜" },
-                    { time: "09:20 - 09:48", type: "Transport", method: "公車", number: "EX100 City Bus", cost: "¥500", duration: "約 28 分鐘", steps: [{ from: "五条坂", to: "銀閣寺前", serviceName: "EX100 City Bus", serviceNumber: "", direction: "往 銀閣寺前", transfer: { isTransfer: false } }] },
-                    { time: "09:48 - 12:30", type: "Activity", action: "銀閣寺、哲學之道、永觀堂", location: "銀閣寺 → 南禪寺", details: ["銀閣寺門票 ¥500。", "永觀堂門票 ¥600。", "哲學之道散策。"], isImportant: true, activityType: "賞楓" },
-                    { time: "12:30 - 14:00", type: "Lunch", action: "午餐：京烏龍麵ごん太", location: "哲學之路", details: ["休息喝咖啡。"] },
-                    { time: "14:00 - 14:30", type: "Activity", action: "參觀南禪寺", location: "南禪寺", details: [] },
-                    { time: "14:30 - 14:50", type: "Transport", method: "公車", number: "5 City Bus", cost: "¥230", duration: "約 20 分鐘", steps: [{ from: "南禪寺", to: "四條河原町", serviceName: "5 City Bus", serviceNumber: "", direction: "往 四條河原町", transfer: { isTransfer: false } }] },
-                    { time: "14:50 - 17:00", type: "Shopping", action: "四條河原町逛街", location: "四條河原町", details: ["OS Drug Store", "kiddy land", "Yojiya", "RABBIT BAGELS"], activityType: "購物" },
-                    { time: "17:00 - 17:20", type: "Movement", action: "回民宿取行李", location: "雅", details: [] },
-                    { time: "17:20 - 17:47", type: "Transport", method: "地鐵", number: "烏丸線", cost: "¥220", duration: "約 27 分鐘", steps: [{ from: "五条駅", to: "京都駅", serviceName: "烏丸線", serviceNumber: "", direction: "往 竹田", transfer: { isTransfer: false } }] },
-                    { time: "17:47 - 19:23", type: "Transport", method: "JR 特急", number: "黒潮特急くろしお", cost: "廣域券", duration: "約 1 小時 36 分鐘", steps: [{ from: "京都駅", to: "和歌山駅", serviceName: "黒潮特急", serviceNumber: "くろしお", direction: "往 白濱", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "19:23 - 19:40", type: "Action", action: "步行至飯店", location: "和歌山駅 → 多美迎", details: [] },
-                    { time: "19:40 - 21:00", type: "Dinner", action: "晚餐：和歌山駅周邊", location: "和歌山駅", details: [] },
-                    { time: "21:00", type: "Action", action: "入住飯店", location: "多美迎 Premium 和歌山", details: ["本日住宿：多美迎 Premium 和歌山。"] },
-                ]
-            },
-            {
-                day: "Day 4",
-                date: "12/2(二)",
-                theme: "那智 → 那智瀑布",
-                events: [
-                    { time: "08:20", type: "Movement", action: "步行前往和歌山駅", location: "飯店 → 和歌山駅", details: ["出發前買午餐。"] },
-                    { time: "08:48 - 11:40", type: "Transport", method: "JR 特急", number: "黒潮號 (くろしお 1)", cost: "¥6140", duration: "約 2 小時 52 分鐘", steps: [{ from: "和歌山駅", to: "紀伊勝浦駅", serviceName: "黒潮號", serviceNumber: "くろしお 1", direction: "往 新宮", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "11:50 - 12:08", type: "Transport", method: "公車", number: "南海巴士31線", cost: "¥430", duration: "約 18 分鐘", steps: [{ from: "紀伊勝浦駅", to: "二の瀬橋", serviceName: "南海巴士31線", serviceNumber: "", direction: "往 那智山", transfer: { isTransfer: false } }] },
-                    { time: "12:20 - 13:00", type: "Lunch", action: "午餐：Grill Ikk", location: "二の瀬橋", details: [] },
-                    { time: "13:00 - 13:15", type: "Action", action: "大門坂茶屋換裝", location: "大門坂茶屋", details: ["平安服裝體驗。"] },
-                    { time: "13:30 - 14:00", type: "Activity", action: "參觀那智大社、青岸渡寺", location: "那智大社", details: ["部分門票 ¥300。", "夫婦杉拍照。"], isImportant: true, activityType: "參拜" },
-                    { time: "15:00 - 15:20", type: "Activity", action: "觀賞那智瀑布", location: "飛瀧神社", details: ["門票 ¥300。"] },
-                    { time: "15:20 - 15:30", type: "Transport", method: "公車", number: "南海巴士31線", cost: "¥200", duration: "約 10 分鐘", steps: [{ from: "那智瀑布", to: "熊野古道站", serviceName: "南海巴士31線", serviceNumber: "", direction: "往 紀伊勝浦駅", transfer: { isTransfer: false } }] },
-                    { time: "15:50 - 16:31", type: "Action", action: "換回便服", location: "大門坂茶屋", details: [] },
-                    { time: "16:32 - 16:53", type: "Transport", method: "公車", number: "南海巴士31線", cost: "¥540", duration: "約 21 分鐘", steps: [{ from: "熊野古道站", to: "紀伊勝浦駅", serviceName: "南海巴士31線", serviceNumber: "", direction: "往 紀伊勝浦駅", transfer: { isTransfer: false } }] },
-                    { time: "17:00 - 17:50", type: "Dinner", action: "晚餐：車站附近", location: "紀伊勝浦駅", details: ["海鮮料理。"] },
-                    { time: "18:04 - 21:02", type: "Transport", method: "JR 特急", number: "黒潮號 (くろしお36)", cost: "¥6140", duration: "約 2 小時 58 分鐘", steps: [{ from: "紀伊勝浦駅", to: "和歌山駅", serviceName: "黒潮號", serviceNumber: "くろしお36", direction: "往 新大阪", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "21:02", type: "Action", action: "回到飯店", location: "多美迎 Premium 和歌山", details: [] },
-                ]
-            },
-            {
-                day: "Day 5",
-                date: "12/3(三)",
-                theme: "小玉電車 → 和歌山城 → 黒潮市場",
-                events: [
-                    { time: "07:00 - 07:30", type: "Movement", action: "步行前往和歌山駅", location: "飯店 → 和歌山駅", details: ["於飯店先寄放行李。"] },
-                    { time: "07:30 - 08:30", type: "Transport", method: "電車", number: "貴志川線 小玉電車", cost: "廣域券", duration: "約 30 分鐘", steps: [{ from: "和歌山駅", to: "伊太祈曽駅", serviceName: "貴志川線", serviceNumber: "小玉電車", direction: "往 貴志", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "08:30 - 09:15", type: "Activity", action: "參觀伊太祁曽神社", location: "伊太祁曽神社", details: ["從伊太祈曽駅步行可達。"], activityType: "參拜" },
-                    { time: "09:15 - 09:45", type: "Transport", method: "電車", number: "貴志川線 小玉電車", cost: "廣域券", duration: "約 30 分鐘", steps: [{ from: "伊太祈曽駅", to: "貴志駅", serviceName: "貴志川線", serviceNumber: "", direction: "往 貴志", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "09:45 - 10:15", type: "Activity", action: "參觀貴志駅貓站長", location: "貴志駅", details: ["貓站長上班時間約 10:00 後。"], activityType: "觀光" },
-                    { time: "10:15 - 10:45", type: "Transport", method: "電車", number: "貴志川線 小玉電車", cost: "廣域券", duration: "約 30 分鐘", steps: [{ from: "貴志駅", to: "和歌山駅", serviceName: "貴志川線", serviceNumber: "", direction: "往 和歌山駅", transfer: { isTransfer: false } }] },
-                    { time: "10:45 - 11:00", type: "Transport", method: "公車", number: "和歌山巴士30線", cost: "¥230", duration: "約 15 分鐘", steps: [{ from: "和歌山駅", to: "和歌山城前", serviceName: "30號公車", serviceNumber: "", direction: "往 雑賀崎", transfer: { isTransfer: false } }] },
-                    { time: "11:00 - 12:00", type: "Activity", action: "參觀和歌山城 (門票 ¥410)", location: "和歌山城", details: ["門票 ¥410。", "推薦茶屋冰淇淋。"], isImportant: true, activityType: "觀光" },
-                    { time: "12:00 - 12:15", type: "Movement", action: "步行至和歌山城前公車站", location: "和歌山城前", details: [] },
-                    { time: "12:15 - 13:00", type: "Transport", method: "公車", number: "和歌山巴士121線", cost: "¥520", duration: "約 45 分鐘", steps: [{ from: "和歌山城前", to: "マリーナシティ", serviceName: "121號公車", serviceNumber: "", direction: "往 海南駅前", transfer: { isTransfer: false } }] },
-                    { time: "13:00 - 14:30", type: "Lunch", action: "午餐：黒潮市場", location: "黒潮市場", details: ["黑鮪魚表演。", "Maruki 麵包。"] },
-                    { time: "14:30 - 14:50", type: "Transport", method: "公車+纜車", number: "121線+纜車", cost: "¥270+¥800", duration: "約 20 分鐘", steps: [{ from: "マリーナシティ", to: "紀三井寺", serviceName: "121號公車", serviceNumber: "", direction: "往 JR和歌山駅", transfer: { isTransfer: false } }] },
-                    { time: "15:00 - 15:30", type: "Activity", action: "參觀紀三井寺", location: "紀三井寺", details: [] },
-                    { time: "15:30 - 15:50", type: "Transport", method: "JR 線", number: "紀之國線", cost: "廣域券", duration: "約 20 分鐘", steps: [{ from: "紀三井寺駅", to: "和歌山駅", serviceName: "紀之國線", serviceNumber: "", direction: "往 和歌山", transfer: { isTransfer: false } }] },
-                    { time: "16:50 - 17:33", type: "Transport", method: "JR 特急", number: "黒潮號 (くろしお 26)", cost: "¥2630", duration: "約 43 分鐘", steps: [{ from: "和歌山駅", to: "天王寺駅", serviceName: "黒潮號", serviceNumber: "26號", direction: "往 新大阪", transfer: { isTransfer: true, station: "天王寺" } }] },
-                    { time: "17:33 - 17:50", type: "Transport", method: "JR+地鐵", number: "關西本線+御堂筋線", cost: "¥220", duration: "約 17 分鐘", steps: [{ from: "天王寺", to: "難波駅", serviceName: "關西本線", serviceNumber: "", direction: "往 JR難波", transfer: { isTransfer: false } }] },
-                    { time: "17:50", type: "Action", action: "入住飯店", location: "APA Hotel 大阪難波站前塔", details: ["本日住宿。"] },
-                ]
-            },
-            {
-                day: "Day 6",
-                date: "12/4(四)",
-                theme: "勝尾寺 → 箕面萱野 → 梅田 → 道頓堀",
-                events: [
-                    { time: "08:11 - 08:47", type: "Transport", method: "地鐵", number: "御堂筋線/北大阪急行線", cost: "¥530", duration: "約 36 分鐘", steps: [{ from: "難波站", to: "箕面萱野駅", serviceName: "御堂筋線", serviceNumber: "", direction: "往 箕面萱野", transfer: { isTransfer: false } }] },
-                    { time: "09:00 - 09:30", type: "Transport", method: "公車", number: "阪急巴士30線", cost: "¥800", duration: "約 30 分鐘", steps: [{ from: "箕面萱野", to: "勝尾寺", serviceName: "阪急巴士30線", serviceNumber: "", direction: "往 勝尾寺", transfer: { isTransfer: false } }] },
-                    { time: "09:30 - 11:50", type: "Activity", action: "參觀勝尾寺 (門票 ¥500)", location: "勝尾寺", details: ["達摩不倒翁。", "蓋章巡禮。"], isImportant: true, activityType: "參拜" },
-                    { time: "11:50 - 12:11", type: "Transport", method: "公車", number: "阪急巴士30線", cost: "¥800", duration: "約 21 分鐘", steps: [{ from: "勝尾寺", to: "箕面萱野", serviceName: "阪急巴士30線", serviceNumber: "", direction: "往 箕面萱野", transfer: { isTransfer: false } }] },
-                    { time: "12:11 - 12:43", type: "Transport", method: "地鐵", number: "北大阪急行線", cost: "¥480", duration: "約 32 分鐘", steps: [{ from: "箕面萱野", to: "梅田站", serviceName: "御堂筋線", serviceNumber: "", direction: "往 中百舌鳥", transfer: { isTransfer: false } }] },
-                    { time: "13:00 - 17:30", type: "Shopping", action: "梅田逛街", location: "梅田", details: ["阪急三番街", "Loft", "LUCUA", "友都八喜"], activityType: "購物" },
-                    { time: "17:37 - 17:53", type: "Transport", method: "地鐵", number: "御堂筋線", cost: "¥240", duration: "約 16 分鐘", steps: [{ from: "梅田站", to: "難波站", serviceName: "御堂筋線", serviceNumber: "", direction: "往 中百舌鳥", transfer: { isTransfer: false } }] },
-                    { time: "18:00 - 21:00", type: "Dinner", action: "晚餐：道頓堀", location: "道頓堀", details: ["大起水產迴轉壽司。"] },
-                    { time: "21:00", type: "Shopping", action: "Life 超市", location: "難波", details: ["買水果零食。"] },
-                ]
-            },
-            {
-                day: "Day 7",
-                date: "12/5(五)",
-                theme: "神戶布引香草園 → 摩耶山夜景",
-                events: [
-                    { time: "08:00 - 09:06", type: "Transport", method: "電車", number: "阪神難波線", cost: "¥630", duration: "約 1 小時", steps: [{ from: "大阪難波", to: "神戸三宮", serviceName: "阪神難波線", serviceNumber: "", direction: "往 神戸三宮", transfer: { isTransfer: true, station: "三宮轉地鐵" } }, { from: "三宮", to: "新神戶", serviceName: "西神山手線", serviceNumber: "", direction: "往 新神戶", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "09:40 - 11:30", type: "Activity", action: "神戶布引香草園 (套票 ¥4500)", location: "香草園", details: ["含纜車費用。"], activityType: "觀光" },
-                    { time: "11:40 - 15:50", type: "Shopping", action: "神戶市區散策", location: "三宮/元町/港區", details: ["生田神社", "元町商店街", "神戶港塔", "麵包超人博物館"], activityType: "觀光" },
-                    { time: "16:35 - 17:05", type: "Transport", method: "纜車", number: "摩耶山纜車", cost: "¥1560(來回)", duration: "約 30 分鐘", steps: [{ from: "瑪雅電纜站", to: "星之站", serviceName: "摩耶纜車", serviceNumber: "", direction: "往 山頂", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "17:05 - 18:10", type: "Activity", action: "摩耶山掬星台夜景", location: "摩耶山", details: ["日本三大夜景。"], isImportant: true, activityType: "夜景" },
-                    { time: "18:10 - 19:02", type: "Transport", method: "纜車+公車", number: "下山", cost: "¥230", duration: "約 52 分鐘", steps: [{ from: "星之站", to: "三宮", serviceName: "公車2系統", serviceNumber: "", direction: "往 三宮", transfer: { isTransfer: false } }] },
-                    { time: "20:00 - 20:42", type: "Transport", method: "電車", number: "阪神本線", cost: "¥330", duration: "約 42 分鐘", steps: [{ from: "神戸三宮", to: "大阪梅田", serviceName: "阪神本線", serviceNumber: "", direction: "往 梅田", transfer: { isTransfer: false } }] },
-                    { time: "20:42 - 21:04", type: "Transport", method: "地鐵", number: "四橋線", cost: "¥240", duration: "約 22 分鐘", steps: [{ from: "西梅田", to: "難波", serviceName: "四橋線", serviceNumber: "", direction: "往 住之江公園", transfer: { isTransfer: false } }] },
-                ]
-            },
-            {
-                day: "Day 8",
-                date: "12/6(六)",
-                theme: "難波散策 → 返程",
-                events: [
-                    { time: "08:15 - 09:30", type: "Lunch", action: "早餐：丸福咖啡店", location: "千日前本店", details: [] },
-                    { time: "09:50 - 11:00", type: "Activity", action: "參觀八板神社", location: "八板神社", details: ["獅子殿。"], activityType: "參拜" },
-                    { time: "11:00 - 13:30", type: "Shopping", action: "難波 City 逛街", location: "難波 City", details: ["MUJI", "mont-bell"], activityType: "購物" },
-                    { time: "13:30 - 14:30", type: "Lunch", action: "午餐：piccoLo咖喱", location: "NAMBA WALK店", details: ["嚐嚐他們的招牌咖哩！"] },
-                    { time: "14:30 - 15:50", type: "Shopping", action: "Life 超市購買零食", location: "難波", details: ["要注意是否有退稅櫃檯。", "可順便採買伴手禮。"], activityType: "購物" },
-                    { time: "15:50 - 16:30", type: "Action", action: "返回飯店領取行李", location: "APA Hotel 大阪難波站前塔", details: ["預留充裕時間整理行李，並將大件物品寄出。"], activityType: "領取行李" },
-                    { time: "16:30 - 17:00", type: "Movement", action: "步行至南海難波站", location: "南海難波駅", details: ["步行約 11 分鐘，準備搭乘 RAPIT 特急。"] },
-                    { time: "17:00 - 17:37", type: "Transport", method: "南海特急", number: "RAPIT ẞ 55", cost: "¥1490", duration: "約 37 分鐘", steps: [{ from: "南海難波", to: "關西機場", serviceName: "RAPIT", serviceNumber: "55號", direction: "往 機場", transfer: { isTransfer: false } }], isImportant: true },
-                    { time: "20:10 - 22:45", type: "Flight", action: "搭乘華航 C1177航班", location: "大阪 → 高雄", details: ["回家囉。"], isImportant: true },
-                ]
-            }
-        ];
+  </div>
 
-        // =================================================================
-        // 3. UI 產生函式
-        // =================================================================
-        
-        function cleanLocationName(locationString) {
-            if (typeof locationString !== 'string') return "";
-            return locationString.split('(')[0].trim();
+  <!-- Final K.O. Showdown Modal -->
+  <div id="ko-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="pixel-panel border-4 border-amber-400 rounded-2xl max-w-2xl w-full p-5 sm:p-7 relative shadow-[0_0_50px_rgba(255,215,0,0.45)] my-auto">
+      <button id="close-ko-modal" class="absolute top-3 right-3 arcade-btn bg-rose-600 text-white font-arcade text-xs px-2.5 py-1.5 rounded">
+        X
+      </button>
+
+      <div class="text-center">
+        <div class="inline-block px-3 py-1 bg-amber-400 text-slate-950 font-arcade text-xs sm:text-sm font-black rounded mb-2">
+          FINAL BATTLE REPORT
+        </div>
+        <h2 id="ko-headline" class="text-2xl sm:text-4xl font-black text-amber-300 drop-shadow-[0_0_14px_rgba(255,215,0,0.8)] mb-1">
+          K.O. 終極對決結算！
+        </h2>
+        <p id="ko-subheadline" class="text-sm sm:text-base text-slate-300 mb-5">
+          2026（民國115年）全台22縣市長預測總積分戰報
+        </p>
+
+        <!-- Score Comparison Cards -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 mb-5">
+          <div id="ko-p1-card" class="bg-cyan-950/70 border-2 border-cyan-400 rounded-xl p-4 text-center relative">
+            <div class="text-xs font-arcade text-cyan-300 mb-1">PLAYER 1 (藍系)</div>
+            <div class="text-xl sm:text-2xl font-black text-white mb-1">葉秉杰</div>
+            <div id="ko-p1-score" class="font-arcade text-3xl sm:text-5xl text-cyan-300 my-2">0</div>
+            <div id="ko-p1-detail" class="text-xs text-cyan-200">命中 0 席</div>
+          </div>
+
+          <div id="ko-p2-card" class="bg-emerald-950/70 border-2 border-emerald-400 rounded-xl p-4 text-center relative">
+            <div class="text-xs font-arcade text-emerald-300 mb-1">PLAYER 2 (綠系)</div>
+            <div class="text-xl sm:text-2xl font-black text-white mb-1">林學淵</div>
+            <div id="ko-p2-score" class="font-arcade text-3xl sm:text-5xl text-emerald-300 my-2">0</div>
+            <div id="ko-p2-detail" class="text-xs text-emerald-200">命中 0 席</div>
+          </div>
+        </div>
+
+        <!-- Breakdown Stats -->
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 text-left text-xs sm:text-sm space-y-2 mb-5">
+          <div class="flex justify-between">
+            <span class="text-slate-400">已開票縣市進度：</span>
+            <span id="ko-opened-stat" class="font-bold text-white">0 / 22 縣市</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-pink-300">🔥 激戰分歧區得分（葉 vs 林）：</span>
+            <span id="ko-battle-stat" class="font-bold text-pink-300">0 分 vs 0 分</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-amber-300">🤝 雙方共識區命中：</span>
+            <span id="ko-consensus-stat" class="font-bold text-amber-300">0 席</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-purple-300">💥 雙雙爆冷未命中：</span>
+            <span id="ko-upset-stat" class="font-bold text-purple-300">0 席</span>
+          </div>
+        </div>
+
+        <!-- Copy & Close Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="copy-summary-btn" class="arcade-btn bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-lg">
+            📋 複製戰報分享給朋友
+          </button>
+          <button id="continue-battle-btn" class="arcade-btn bg-slate-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-lg">
+            繼續調整開票
+          </button>
+        </div>
+        <div id="copy-feedback" class="text-xs text-emerald-300 mt-2 h-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 2026 (民國115年) 全台22縣市首長候選人名冊 & 雙方初始預測資料
+    // =========================================================================
+    const COUNTIES_DATA = [
+      {
+        id: 'taipei',
+        order: 1,
+        tier: '六都',
+        name: '臺北市',
+        candidates: [
+          { name: '沈伯洋', party: '民進黨' },
+          { name: '蔣萬安', party: '國民黨' },
+          { name: '郭璽', party: '台灣麻將最大黨' },
+          { name: '蕭文乾', party: '臺灣SoR無法黨' },
+          { name: '唐新民', party: '三勢團結促進聯盟' },
+          { name: '林志成', party: '無黨籍' }
+        ],
+        p1Pick: '蔣萬安',
+        p2Pick: '沈伯洋'
+      },
+      {
+        id: 'newtaipei',
+        order: 2,
+        tier: '六都',
+        name: '新北市',
+        candidates: [
+          { name: '蘇巧慧', party: '民進黨' },
+          { name: '李四川', party: '國民黨' },
+          { name: '蘇輝湟', party: '無黨籍' }
+        ],
+        p1Pick: '李四川',
+        p2Pick: '蘇巧慧'
+      },
+      {
+        id: 'taoyuan',
+        order: 3,
+        tier: '六都',
+        name: '桃園市',
+        candidates: [
+          { name: '張善政', party: '國民黨' },
+          { name: '黃世杰', party: '民進黨' }
+        ],
+        p1Pick: '張善政',
+        p2Pick: '張善政'
+      },
+      {
+        id: 'taichung',
+        order: 4,
+        tier: '六都',
+        name: '臺中市',
+        candidates: [
+          { name: '江啟臣', party: '國民黨' },
+          { name: '何欣純', party: '民進黨' },
+          { name: '洪麗華', party: '司法正義黨' }
+        ],
+        p1Pick: '江啟臣',
+        p2Pick: '何欣純'
+      },
+      {
+        id: 'tainan',
+        order: 5,
+        tier: '六都',
+        name: '臺南市',
+        candidates: [
+          { name: '謝龍介', party: '國民黨' },
+          { name: '陳亭妃', party: '民進黨' },
+          { name: '葉人文', party: '無黨籍' },
+          { name: '蕭燐洪', party: '臺灣SoR無法黨' }
+        ],
+        p1Pick: '謝龍介',
+        p2Pick: '陳亭妃'
+      },
+      {
+        id: 'kaohsiung',
+        order: 6,
+        tier: '六都',
+        name: '高雄市',
+        candidates: [
+          { name: '柯志恩', party: '國民黨' },
+          { name: '賴瑞隆', party: '民進黨' },
+          { name: '張靜', party: '司法改革黨' },
+          { name: '王肇民', party: '無黨籍' },
+          { name: '洪方隆', party: '無黨籍' }
+        ],
+        p1Pick: '柯志恩',
+        p2Pick: '賴瑞隆'
+      },
+      {
+        id: 'keelung',
+        order: 7,
+        tier: '市',
+        name: '基隆市',
+        candidates: [
+          { name: '謝國樑', party: '國民黨' },
+          { name: '童子瑋', party: '民進黨' },
+          { name: '魏造文', party: '無黨籍' }
+        ],
+        p1Pick: '謝國樑',
+        p2Pick: '童子瑋'
+      },
+      {
+        id: 'yilan',
+        order: 8,
+        tier: '縣',
+        name: '宜蘭縣',
+        candidates: [
+          { name: '林國漳', party: '民進黨' },
+          { name: '吳宗憲', party: '國民黨' },
+          { name: '陳宏毅', party: '無黨籍' },
+          { name: '劉燦輝', party: '無黨籍' },
+          { name: '楊鈞婷', party: '無黨籍' }
+        ],
+        p1Pick: '吳宗憲',
+        p2Pick: '林國漳'
+      },
+      {
+        id: 'hsinchu_county',
+        order: 9,
+        tier: '縣',
+        name: '新竹縣',
+        candidates: [
+          { name: '鄭朝方', party: '民進黨' },
+          { name: '徐欣瑩', party: '國民黨' },
+          { name: '朱定瑀', party: '無黨籍' }
+        ],
+        p1Pick: '徐欣瑩',
+        p2Pick: '鄭朝方'
+      },
+      {
+        id: 'hsinchu_city',
+        order: 10,
+        tier: '市',
+        name: '新竹市',
+        candidates: [
+          { name: '高虹安', party: '無黨籍' },
+          { name: '莊競程', party: '民進黨' },
+          { name: '何志勇', party: '無黨籍' }
+        ],
+        p1Pick: '高虹安',
+        p2Pick: '高虹安'
+      },
+      {
+        id: 'miaoli',
+        order: 11,
+        tier: '縣',
+        name: '苗栗縣',
+        candidates: [
+          { name: '陳品安', party: '民進黨' },
+          { name: '鍾東錦', party: '國民黨' }
+        ],
+        p1Pick: '鍾東錦',
+        p2Pick: '鍾東錦'
+      },
+      {
+        id: 'changhua',
+        order: 12,
+        tier: '縣',
+        name: '彰化縣',
+        candidates: [
+          { name: '陳素月', party: '民進黨' },
+          { name: '魏平政', party: '國民黨' },
+          { name: '邱建富', party: '無黨籍' },
+          { name: '陳重嘉', party: '無黨籍' }
+        ],
+        p1Pick: '魏平政',
+        p2Pick: '陳素月'
+      },
+      {
+        id: 'nantou',
+        order: 13,
+        tier: '縣',
+        name: '南投縣',
+        candidates: [
+          { name: '許淑華', party: '國民黨' },
+          { name: '溫世政', party: '民進黨' }
+        ],
+        p1Pick: null,
+        p2Pick: null,
+        note: '原始名單未填寫南投縣，可點「編輯預測名單」補選！'
+      },
+      {
+        id: 'yunlin',
+        order: 14,
+        tier: '縣',
+        name: '雲林縣',
+        candidates: [
+          { name: '張嘉郡', party: '國民黨' },
+          { name: '劉建國', party: '民進黨' },
+          { name: '吳炳輝', party: '無黨籍' },
+          { name: '林佳瑜', party: '無黨籍' }
+        ],
+        p1Pick: '張嘉郡',
+        p2Pick: '張嘉郡'
+      },
+      {
+        id: 'chiayi_county',
+        order: 15,
+        tier: '縣',
+        name: '嘉義縣',
+        candidates: [
+          { name: '蔡易餘', party: '民進黨' },
+          { name: '吳品叡', party: '無黨籍' }
+        ],
+        p1Pick: '蔡易餘',
+        p2Pick: '蔡易餘'
+      },
+      {
+        id: 'chiayi_city',
+        order: 16,
+        tier: '市',
+        name: '嘉義市',
+        candidates: [
+          { name: '王美惠', party: '民進黨' },
+          { name: '張啟楷', party: '民眾黨' },
+          { name: '黃宏成台灣阿成世界偉人財神總統', party: '無黨籍' },
+          { name: '陳愷璜', party: '無黨籍' },
+          { name: '王義成', party: '無黨籍' }
+        ],
+        p1Pick: '王美惠',
+        p2Pick: '王美惠'
+      },
+      {
+        id: 'pingtung',
+        order: 17,
+        tier: '縣',
+        name: '屏東縣',
+        candidates: [
+          { name: '周春米', party: '民進黨' },
+          { name: '蘇清泉', party: '國民黨' }
+        ],
+        p1Pick: '周春米',
+        p2Pick: '周春米'
+      },
+      {
+        id: 'hualien',
+        order: 18,
+        tier: '縣',
+        name: '花蓮縣',
+        candidates: [
+          { name: '游淑貞', party: '國民黨' },
+          { name: '張峻', party: '無黨籍' },
+          { name: '魏嘉賢', party: '無黨籍' },
+          { name: '羅佩秦', party: '台灣工黨' }
+        ],
+        // 雙方原寫「吳淑珍」，自動對應正式候選人名冊「游淑貞」
+        p1Pick: '游淑貞',
+        p2Pick: '游淑貞',
+        note: '原預測寫「吳淑珍」，已自動對應名冊「游淑貞(國民黨)」'
+      },
+      {
+        id: 'taitung',
+        order: 19,
+        tier: '縣',
+        name: '臺東縣',
+        candidates: [
+          { name: '陳瑩', party: '民進黨' },
+          { name: '吳秀華', party: '國民黨' },
+          { name: '王志偉', party: '無黨籍' },
+          { name: '李吳穎智', party: '無黨籍' }
+        ],
+        p1Pick: '吳秀華',
+        p2Pick: '吳秀華'
+      },
+      {
+        id: 'penghu',
+        order: 20,
+        tier: '縣',
+        name: '澎湖縣',
+        candidates: [
+          { name: '陳振中', party: '國民黨' },
+          { name: '吳淑瑾', party: '民進黨' },
+          { name: '許智富', party: '無黨籍' },
+          { name: '葉竹林', party: '無黨籍' },
+          { name: '陳盡川', party: '無黨籍' },
+          { name: '周倪安', party: '台聯黨' }
+        ],
+        p1Pick: '陳振中',
+        p2Pick: '陳振中'
+      },
+      {
+        id: 'kinmen',
+        order: 21,
+        tier: '縣',
+        name: '金門縣',
+        candidates: [
+          { name: '陳玉珍', party: '國民黨' },
+          { name: '李文良', party: '無黨籍' },
+          { name: '洪和成', party: '無黨籍' },
+          { name: '黃世團', party: '無黨籍' },
+          { name: '張國威', party: '無黨籍' },
+          { name: '梁文韜', party: '無黨籍' },
+          { name: '張火木', party: '無黨籍' }
+        ],
+        p1Pick: '陳玉珍',
+        p2Pick: '陳玉珍'
+      },
+      {
+        id: 'lienchiang',
+        order: 22,
+        tier: '縣',
+        name: '連江縣',
+        candidates: [
+          { name: '王忠銘', party: '國民黨' },
+          { name: '曹爾元', party: '無黨籍' }
+        ],
+        p1Pick: '王忠銘',
+        p2Pick: '王忠銘'
+      }
+    ];
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    const state = {
+      counties: COUNTIES_DATA.map(c => ({
+        ...c,
+        winner: null // Elected winner name
+      })),
+      filter: 'all', // 'all' | 'battleground' | 'consensus' | 'unopened'
+      editMode: false,
+      soundEnabled: true,
+      crtEnabled: true
+    };
+
+    // =========================================================================
+    // 3. 8-Bit Retro Web Audio Synthesizer (No external audio files needed)
+    // =========================================================================
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'square', duration = 0.12, delay = 0, vol = 0.14) {
+        if (!state.soundEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playBlip() {
+        this.playTone(660, 'square', 0.07, 0, 0.1);
+        this.playTone(880, 'square', 0.08, 0.05, 0.1);
+      }
+
+      playP1Hit() {
+        // Blue Laser + Punch combo
+        this.playTone(330, 'sawtooth', 0.09, 0, 0.16);
+        this.playTone(554, 'square', 0.12, 0.06, 0.16);
+        this.playTone(880, 'square', 0.22, 0.12, 0.18);
+      }
+
+      playP2Hit() {
+        // Green Plasma + Slash combo
+        this.playTone(392, 'sawtooth', 0.09, 0, 0.16);
+        this.playTone(659, 'square', 0.12, 0.06, 0.16);
+        this.playTone(987, 'square', 0.22, 0.12, 0.18);
+      }
+
+      playDoubleHit() {
+        // Super Combo Fanfare
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'square', 0.14, i * 0.06, 0.16);
+        });
+      }
+
+      playMiss() {
+        // Low retro thud
+        this.playTone(180, 'sawtooth', 0.15, 0, 0.15);
+        this.playTone(110, 'sawtooth', 0.25, 0.1, 0.15);
+      }
+
+      playKO() {
+        const melody = [523.25, 523.25, 523.25, 659.25, 783.99, 659.25, 1046.5];
+        const times = [0, 0.12, 0.24, 0.36, 0.5, 0.65, 0.8];
+        melody.forEach((freq, idx) => {
+          this.playTone(freq, 'square', idx === melody.length - 1 ? 0.45 : 0.11, times[idx], 0.18);
+        });
+      }
+    }
+
+    const sfx = new RetroAudio();
+
+    // =========================================================================
+    // 4. Canvas Background (Retro Night Skyline) & Particle Explosion Engine
+    // =========================================================================
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let beams = [];
+    let buildings = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      generateSkyline();
+    }
+
+    function generateSkyline() {
+      buildings = [];
+      let x = 0;
+      while (x < canvas.width + 60) {
+        const w = 36 + Math.floor(Math.random() * 54);
+        const h = 70 + Math.floor(Math.random() * 160);
+        const windows = [];
+        for (let wy = 14; wy < h - 16; wy += 18) {
+          for (let wx = 8; wx < w - 10; wx += 14) {
+            if (Math.random() > 0.42) {
+              windows.push({
+                wx,
+                wy,
+                color: Math.random() > 0.7 ? '#38bdf8' : (Math.random() > 0.5 ? '#fde047' : '#34d399'),
+                blinkSpeed: 0.005 + Math.random() * 0.02,
+                phase: Math.random() * Math.PI * 2
+              });
+            }
+          }
+        }
+        buildings.push({ x, w, h, windows });
+        x += w + 4;
+      }
+    }
+
+    function spawnExplosion(x, y, colors, count = 42) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 2.5 + Math.random() * 8.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.floor(Math.random() * 6),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: 0.018 + Math.random() * 0.02
+        });
+      }
+    }
+
+    function spawnEnergyBeam(startX, startY, targetX, targetY, color) {
+      beams.push({
+        startX,
+        startY,
+        targetX,
+        targetY,
+        color,
+        life: 1
+      });
+    }
+
+    function animateCanvas(timestamp) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Retro Pixel Grid Horizon
+      const horizonY = canvas.height - 130;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gy = horizonY; gy < canvas.height; gy += 24) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(canvas.width, gy);
+        ctx.stroke();
+      }
+
+      // Draw Pixel City Skyline at Bottom
+      buildings.forEach(b => {
+        const by = canvas.height - b.h;
+        ctx.fillStyle = '#0d1026';
+        ctx.fillRect(b.x, by, b.w, b.h);
+        ctx.strokeStyle = '#1e264f';
+        ctx.strokeRect(b.x, by, b.w, b.h);
+
+        b.windows.forEach(win => {
+          const alpha = 0.35 + 0.55 * Math.sin(timestamp * win.blinkSpeed + win.phase);
+          ctx.fillStyle = win.color;
+          ctx.globalAlpha = Math.max(0.15, alpha);
+          ctx.fillRect(b.x + win.wx, by + win.wy, 6, 8);
+        });
+        ctx.globalAlpha = 1;
+      });
+
+      // Draw Energy Beams
+      for (let i = beams.length - 1; i >= 0; i--) {
+        const bm = beams[i];
+        ctx.save();
+        ctx.globalAlpha = bm.life;
+        ctx.strokeStyle = bm.color;
+        ctx.lineWidth = 6 * bm.life;
+        ctx.shadowColor = bm.color;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(bm.startX, bm.startY);
+        const midX = (bm.startX + bm.targetX) / 2 + (Math.random() - 0.5) * 30;
+        const midY = (bm.startY + bm.targetY) / 2 + (Math.random() - 0.5) * 30;
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(bm.targetX, bm.targetY);
+        ctx.stroke();
+        ctx.restore();
+
+        bm.life -= 0.045;
+        if (bm.life <= 0) beams.splice(i, 1);
+      }
+
+      // Draw Pixel Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22; // gravity
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
         }
 
-        function getEventIcon(type, method = '') {
-            const iconClass = "w-6 h-6";
-            // 飛機圖示
-            if (type === 'Flight') return `<svg class="${iconClass} text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>`;
-            // 交通圖示
-            if (type === 'Transport') {
-                // 公車圖示
-                if (method && (method.includes('公車') || method.includes('巴士'))) return `<svg class="${iconClass} text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>`;
-                // 火車/電車圖示
-                return `<svg class="${iconClass} text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>`;
-            }
-            // 一般流程/行動圖示
-            if (['Procedure','Preparation','Action','Movement'].includes(type)) return `<svg class="${iconClass} text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>`;
-            // 餐飲圖示
-            if (['Lunch','Dinner'].includes(type)) return `<svg class="${iconClass} text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 2h2M7 2h2M15 2h2M6 22h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v13a2 2 0 002 2z"></path></svg>`;
-            // 活動/觀光圖示
-            if (type === 'Activity') return `<svg class="${iconClass} text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>`;
-            // 購物圖示
-            if (type === 'Shopping') return `<svg class="${iconClass} text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>`;
-            return `<svg class="${iconClass} text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></svg>`;
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      requestAnimationFrame(animateCanvas);
+    });
+
+    // =========================================================================
+    // 5. Visual Feedback & Arcade Effects Helpers
+    // =========================================================================
+    function triggerScreenShake() {
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('shake-active');
+      void shell.offsetWidth; // trigger reflow
+      shell.classList.add('shake-active');
+    }
+
+    function triggerFlash(color) {
+      const flash = document.getElementById('flash-overlay');
+      flash.style.backgroundColor = color;
+      flash.classList.remove('flash-trigger');
+      void flash.offsetWidth;
+      flash.classList.add('flash-trigger');
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      const el = document.createElement('div');
+      el.className = 'floating-callout font-arcade text-sm sm:text-lg font-black';
+      el.style.left = `${Math.min(window.innerWidth - 180, Math.max(16, x - 60))}px`;
+      el.style.top = `${Math.max(40, y - 20)}px`;
+      el.style.color = color;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function animateFighters(p1Scored, p2Scored, isSplitBattle) {
+      const p1Box = document.getElementById('p1-sprite-box');
+      const p2Box = document.getElementById('p2-sprite-box');
+      const p1Status = document.getElementById('p1-status-text');
+      const p2Status = document.getElementById('p2-status-text');
+
+      p1Box.classList.remove('sprite-attack-p1', 'sprite-hurt');
+      p2Box.classList.remove('sprite-attack-p2', 'sprite-hurt');
+      void p1Box.offsetWidth;
+
+      if (p1Scored && p2Scored) {
+        p1Box.classList.add('sprite-attack-p1');
+        p2Box.classList.add('sprite-attack-p2');
+        p1Status.textContent = '⚡ 雙重必殺命中 +1!';
+        p2Status.textContent = '⚡ 雙重必殺命中 +1!';
+      } else if (p1Scored) {
+        p1Box.classList.add('sprite-attack-p1');
+        p1Status.textContent = '🔥 藍光波動拳 +1 PT!';
+        if (isSplitBattle) {
+          p2Box.classList.add('sprite-hurt');
+          p2Status.textContent = '💥 激戰區失守！';
+        }
+      } else if (p2Scored) {
+        p2Box.classList.add('sprite-attack-p2');
+        p2Status.textContent = '🔥 疾風烈焰斬 +1 PT!';
+        if (isSplitBattle) {
+          p1Box.classList.add('sprite-hurt');
+          p1Status.textContent = '💥 激戰區失守！';
+        }
+      } else {
+        p1Box.classList.add('sprite-hurt');
+        p2Box.classList.add('sprite-hurt');
+        p1Status.textContent = '😵 預測落空！';
+        p2Status.textContent = '😵 預測落空！';
+      }
+    }
+
+    // =========================================================================
+    // 6. Party Badge Styling Helper
+    // =========================================================================
+    function getPartyBadgeClass(party) {
+      if (party === '國民黨') return 'bg-blue-600/90 text-white border-blue-300';
+      if (party === '民進黨') return 'bg-emerald-600/90 text-white border-emerald-300';
+      if (party === '民眾黨') return 'bg-teal-500/90 text-slate-950 border-teal-200';
+      return 'bg-slate-600/90 text-slate-100 border-slate-400';
+    }
+
+    // =========================================================================
+    // 7. Score Calculation & UI Synchronization
+    // =========================================================================
+    function calculateStats() {
+      let p1Score = 0;
+      let p2Score = 0;
+      let openedCount = 0;
+      let battlegroundTotal = 0;
+      let consensusTotal = 0;
+      let p1BattleHits = 0;
+      let p2BattleHits = 0;
+      let consensusHits = 0;
+      let doubleMisses = 0;
+
+      state.counties.forEach(c => {
+        const isSplit = c.p1Pick && c.p2Pick && c.p1Pick !== c.p2Pick;
+        const isSame = c.p1Pick && c.p2Pick && c.p1Pick === c.p2Pick;
+        if (isSplit) battlegroundTotal++;
+        if (isSame) consensusTotal++;
+
+        if (c.winner) {
+          openedCount++;
+          const p1Hit = c.p1Pick === c.winner;
+          const p2Hit = c.p2Pick === c.winner;
+          if (p1Hit) p1Score++;
+          if (p2Hit) p2Score++;
+
+          if (isSplit) {
+            if (p1Hit) p1BattleHits++;
+            if (p2Hit) p2BattleHits++;
+          }
+          if (p1Hit && p2Hit) consensusHits++;
+          if (!p1Hit && !p2Hit) doubleMisses++;
+        }
+      });
+
+      return {
+        p1Score,
+        p2Score,
+        openedCount,
+        unopenedCount: 22 - openedCount,
+        battlegroundTotal,
+        consensusTotal,
+        p1BattleHits,
+        p2BattleHits,
+        consensusHits,
+        doubleMisses
+      };
+    }
+
+    function updateHUD() {
+      const stats = calculateStats();
+
+      document.getElementById('p1-score').textContent = stats.p1Score;
+      document.getElementById('p2-score').textContent = stats.p2Score;
+      document.getElementById('opened-count').textContent = stats.openedCount;
+
+      document.getElementById('p1-accuracy').textContent = `${stats.p1Score}/${stats.openedCount}`;
+      document.getElementById('p2-accuracy').textContent = `${stats.p2Score}/${stats.openedCount}`;
+
+      // Scale bar out of 22 max possible points
+      const p1Pct = Math.min(100, Math.round((stats.p1Score / 22) * 100));
+      const p2Pct = Math.min(100, Math.round((stats.p2Score / 22) * 100));
+      document.getElementById('p1-bar').style.width = `${p1Pct}%`;
+      document.getElementById('p2-bar').style.width = `${p2Pct}%`;
+
+      // Update filter counts
+      document.getElementById('count-battleground').textContent = stats.battlegroundTotal;
+      document.getElementById('count-consensus').textContent = stats.consensusTotal;
+      document.getElementById('count-unopened').textContent = stats.unopenedCount;
+    }
+
+    // =========================================================================
+    // 8. Core Interaction: Crown Winner or Edit Predictions
+    // =========================================================================
+    function handleCandidateClick(countyId, candidateName, event) {
+      const county = state.counties.find(c => c.id === countyId);
+      if (!county) return;
+
+      // Toggle off if clicking the already crowned winner
+      if (county.winner === candidateName) {
+        county.winner = null;
+        sfx.playBlip();
+        document.getElementById('banner-title').textContent = `↩️ 已取消【${county.name}】的開票結果`;
+        document.getElementById('banner-sub').textContent = `重新點擊候選人即可判定該縣市當選人`;
+        updateHUD();
+        renderCounties();
+        return;
+      }
+
+      county.winner = candidateName;
+
+      const p1Hit = county.p1Pick === candidateName;
+      const p2Hit = county.p2Pick === candidateName;
+      const isSplit = county.p1Pick && county.p2Pick && county.p1Pick !== county.p2Pick;
+
+      const clickX = event ? event.clientX : window.innerWidth / 2;
+      const clickY = event ? event.clientY : window.innerHeight / 2;
+
+      const p1ScoreEl = document.getElementById('p1-score').getBoundingClientRect();
+      const p2ScoreEl = document.getElementById('p2-score').getBoundingClientRect();
+
+      triggerScreenShake();
+
+      if (p1Hit && p2Hit) {
+        sfx.playDoubleHit();
+        triggerFlash('rgba(255, 215, 0, 0.35)');
+        spawnExplosion(clickX, clickY, ['#00d2ff', '#00ff66', '#ffd700', '#ffffff'], 55);
+        spawnEnergyBeam(clickX, clickY, p1ScoreEl.left + 20, p1ScoreEl.top + 20, '#00d2ff');
+        spawnEnergyBeam(clickX, clickY, p2ScoreEl.left + 20, p2ScoreEl.top + 20, '#00ff66');
+        spawnFloatingText(clickX, clickY, 'DOUBLE HIT! 雙雙命中 +1!', '#ffd700');
+
+        document.getElementById('banner-title').textContent = `⚡ 【${county.name}】${candidateName} 當選！雙雙命中各得 1 分！`;
+        document.getElementById('banner-sub').textContent = `葉秉杰 & 林學淵 英雄所見略同，雙方同步加分！`;
+      } else if (p1Hit) {
+        sfx.playP1Hit();
+        triggerFlash('rgba(0, 210, 255, 0.35)');
+        spawnExplosion(clickX, clickY, ['#00d2ff', '#38bdf8', '#ffffff'], 48);
+        spawnEnergyBeam(clickX, clickY, p1ScoreEl.left + 20, p1ScoreEl.top + 20, '#00d2ff');
+        spawnFloatingText(clickX, clickY, 'P1 葉秉杰 +1 PT!', '#00d2ff');
+
+        document.getElementById('banner-title').textContent = `🔵 【${county.name}】${candidateName} 當選！葉秉杰（藍）神準命中 +1 分！`;
+        document.getElementById('banner-sub').textContent = isSplit
+          ? `🔥 激戰分歧區關鍵得分！成功拉開與林學淵的差距！`
+          : `葉秉杰成功拿下這 1 分！`;
+      } else if (p2Hit) {
+        sfx.playP2Hit();
+        triggerFlash('rgba(0, 255, 102, 0.35)');
+        spawnExplosion(clickX, clickY, ['#00ff66', '#4ade80', '#ffffff'], 48);
+        spawnEnergyBeam(clickX, clickY, p2ScoreEl.left + 20, p2ScoreEl.top + 20, '#00ff66');
+        spawnFloatingText(clickX, clickY, 'P2 林學淵 +1 PT!', '#00ff66');
+
+        document.getElementById('banner-title').textContent = `🟢 【${county.name}】${candidateName} 當選！林學淵（綠）神準命中 +1 分！`;
+        document.getElementById('banner-sub').textContent = isSplit
+          ? `🔥 激戰分歧區關鍵逆襲！成功搶下寶貴積分！`
+          : `林學淵成功拿下這 1 分！`;
+      } else {
+        sfx.playMiss();
+        triggerFlash('rgba(168, 85, 247, 0.3)');
+        spawnExplosion(clickX, clickY, ['#a855f7', '#64748b', '#f43f5e'], 35);
+        spawnFloatingText(clickX, clickY, 'UPSET! 雙雙落空!', '#e879f9');
+
+        document.getElementById('banner-title').textContent = `💥 【${county.name}】${candidateName} 爆冷當選！雙方預測皆落空！`;
+        document.getElementById('banner-sub').textContent = `本區無人得分，戰局依然膠著！`;
+      }
+
+      animateFighters(p1Hit, p2Hit, isSplit);
+      updateHUD();
+      renderCounties();
+
+      // Check if all 22 counties are opened
+      const stats = calculateStats();
+      if (stats.openedCount === 22) {
+        setTimeout(() => openKOModal(), 850);
+      }
+    }
+
+    function setPlayerPrediction(countyId, player, candidateName) {
+      const county = state.counties.find(c => c.id === countyId);
+      if (!county) return;
+      if (player === 'p1') {
+        county.p1Pick = county.p1Pick === candidateName ? null : candidateName;
+      } else {
+        county.p2Pick = county.p2Pick === candidateName ? null : candidateName;
+      }
+      sfx.playBlip();
+      updateHUD();
+      renderCounties();
+    }
+
+    // =========================================================================
+    // 9. Render 22 County Battle Cards
+    // =========================================================================
+    function renderCounties() {
+      const grid = document.getElementById('counties-grid');
+      grid.innerHTML = '';
+
+      const filtered = state.counties.filter(c => {
+        const isSplit = c.p1Pick && c.p2Pick && c.p1Pick !== c.p2Pick;
+        const isSame = c.p1Pick && c.p2Pick && c.p1Pick === c.p2Pick;
+        if (state.filter === 'battleground') return isSplit;
+        if (state.filter === 'consensus') return isSame;
+        if (state.filter === 'unopened') return !c.winner;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full pixel-panel rounded-xl p-8 text-center text-slate-300">
+            <div class="text-2xl mb-2">🎮</div>
+            <div class="text-base font-bold">目前篩選條件下沒有符合的縣市</div>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(county => {
+        const isSplit = county.p1Pick && county.p2Pick && county.p1Pick !== county.p2Pick;
+        const isSame = county.p1Pick && county.p2Pick && county.p1Pick === county.p2Pick;
+        const p1Hit = county.winner && county.p1Pick === county.winner;
+        const p2Hit = county.winner && county.p2Pick === county.winner;
+
+        let panelClass = 'pixel-panel';
+        if (p1Hit && !p2Hit) panelClass += ' pixel-panel-blue';
+        else if (p2Hit && !p1Hit) panelClass += ' pixel-panel-green';
+        else if (isSplit) panelClass += ' pixel-panel-battle';
+
+        // Status Tag
+        let statusTag = '';
+        if (county.winner) {
+          if (p1Hit && p2Hit) {
+            statusTag = `<span class="px-2 py-0.5 bg-amber-400 text-slate-950 font-black text-xs rounded">⭐ 雙雙命中 +1</span>`;
+          } else if (p1Hit) {
+            statusTag = `<span class="px-2 py-0.5 bg-cyan-400 text-slate-950 font-black text-xs rounded">🔵 葉秉杰 +1分</span>`;
+          } else if (p2Hit) {
+            statusTag = `<span class="px-2 py-0.5 bg-emerald-400 text-slate-950 font-black text-xs rounded">🟢 林學淵 +1分</span>`;
+          } else {
+            statusTag = `<span class="px-2 py-0.5 bg-purple-600 text-white font-bold text-xs rounded">💥 雙雙落空</span>`;
+          }
+        } else if (isSplit) {
+          statusTag = `<span class="px-2 py-0.5 bg-pink-600/90 text-white font-bold text-xs rounded animate-pulse">🔥 意見分歧激戰區</span>`;
+        } else if (isSame) {
+          statusTag = `<span class="px-2 py-0.5 bg-slate-700 text-amber-200 text-xs rounded">🤝 雙方共識區</span>`;
+        } else {
+          statusTag = `<span class="px-2 py-0.5 bg-amber-900/80 text-amber-300 border border-amber-500/50 text-xs rounded">❓ 預測待補選</span>`;
         }
 
-        function toggleDetails(contentId) {
-            const content = document.getElementById(contentId);
-            if (!content) return;
-            const header = content.previousElementSibling; 
-            
-            if (content.style.maxHeight && content.style.maxHeight !== '0px') {
-                content.style.maxHeight = '0px';
-                if(header) header.classList.remove('active');
-            } else {
-                content.style.maxHeight = content.scrollHeight + "px";
-                if(header) header.classList.add('active');
-            }
-        }
+        const card = document.createElement('article');
+        card.className = `${panelClass} rounded-xl p-3.5 flex flex-col justify-between transition-all duration-200`;
 
-        function renderTransportStep(step, index, totalSteps, method, cost) {
-            const isTransfer = step.transfer && step.transfer.isTransfer;
-            const labelText = step.serviceName + (step.serviceNumber ? ` ${step.serviceNumber}` : '');
-            let transferInfo = '';
-            
-            if (isTransfer) {
-                transferInfo = `<p class="text-sm text-yellow-600 mt-2 font-bold flex items-center">
-                    <span class="mr-1">🔄</span> 轉乘車站: ${cleanLocationName(step.transfer.station)}
-                </p>`;
-            } else if (step.transfer && step.transfer.note) {
-                transferInfo = `<p class="text-xs text-gray-500 mt-2 italic">ⓘ ${step.transfer.note}</p>`;
-            }
-            
-            return `
-                <div class="transport-card p-4 rounded-lg shadow-md mb-6 hover:ring-2 hover:ring-red-300">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-lg font-bold text-red-700">${method}</h4>
-                        <span class="text-sm font-semibold bg-red-100 text-red-800 px-3 py-1 rounded-full">${cost}</span>
-                    </div>
-                    <div class="flex items-center mt-3">
-                        <div class="flex flex-col items-center min-w-[80px] text-center">
-                            <div class="w-3 h-3 bg-red-700 rounded-full"></div>
-                            <span class="text-sm mt-1 font-medium">${cleanLocationName(step.from)}</span>
-                        </div>
-                        <div class="transport-line mx-2 flex items-center justify-center flex-grow">
-                            <div class="transport-label">${labelText}</div>
-                        </div>
-                        <div class="flex flex-col items-center min-w-[80px] text-center">
-                            <div class="w-3 h-3 bg-red-700 rounded-full"></div>
-                            <span class="text-sm mt-1 font-bold text-red-700">${cleanLocationName(step.to)}</span>
-                        </div>
-                    </div>
-                    <div class="mt-4 border-t pt-3 border-gray-200">
-                        <p class="text-sm text-gray-700"><span class="font-bold text-red-600">方向:</span> ${cleanLocationName(step.direction)}</p>
-                        ${transferInfo}
-                    </div>
+        // Build Candidates List HTML
+        const candidatesHTML = county.candidates.map(cand => {
+          const isWinner = county.winner === cand.name;
+          const isP1 = county.p1Pick === cand.name;
+          const isP2 = county.p2Pick === cand.name;
+
+          let rowBorder = 'border-slate-700/90 bg-slate-900/75 hover:border-amber-400/80 hover:bg-slate-800/90';
+          if (isWinner) {
+            rowBorder = 'border-amber-400 bg-gradient-to-r from-amber-500/30 via-amber-400/20 to-amber-500/30 shadow-[0_0_15px_rgba(255,215,0,0.45)]';
+          } else if (isP1 && isP2) {
+            rowBorder = 'border-amber-300/60 bg-slate-800/90';
+          } else if (isP1) {
+            rowBorder = 'border-cyan-500/70 bg-cyan-950/35';
+          } else if (isP2) {
+            rowBorder = 'border-emerald-500/70 bg-emerald-950/35';
+          }
+
+          return `
+            <div class="rounded-lg border-2 ${rowBorder} p-2 transition-all">
+              <div class="flex items-center justify-between gap-2 cursor-pointer candidate-select-row"
+                   data-county-id="${county.id}"
+                   data-candidate-name="${cand.name}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-[11px] px-1.5 py-0.5 rounded border ${getPartyBadgeClass(cand.party)} flex-shrink-0">
+                    ${cand.party}
+                  </span>
+                  <span class="font-bold text-sm sm:text-base text-white truncate" title="${cand.name}">
+                    ${cand.name}
+                  </span>
                 </div>
-            `;
-        }
 
-        function renderItinerary(dayData) {
-            const contentDiv = document.getElementById('itinerary-content');
-            
-            let html = `
-                <h2 class="text-4xl font-bold text-gray-800 mb-2 border-b pb-4 border-red-200 flex items-center">
-                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded-lg text-xl mr-4">${dayData.day}</span>
-                    ${dayData.date}
-                </h2>
-                <h3 class="text-xl font-semibold text-red-600 mb-8 flex items-center">
-                    <span class="mr-2">🎯</span>${dayData.theme}
-                </h3>
-                <div class="timeline-container relative">
-                    <div id="timeline-line-${dayData.day}" class="timeline-line"></div>
-            `; // Added ID for line
-
-            dayData.events.forEach((event, index) => {
-                const isImportant = event.isImportant ? ' flashing-border ring-2 ring-red-200' : '';
-                const contentId = `${dayData.day}-${index}-content`;
-                const iconSvg = getEventIcon(event.type, event.method);
-
-                let cardContentHtml = '';
-                let bgColor = 'bg-white';
-                
-                // 根據類型設定卡片顏色
-                if (event.type === 'Transport') bgColor = 'bg-blue-50';
-                else if (['Lunch', 'Dinner'].includes(event.type)) bgColor = 'bg-orange-50';
-                else if (event.type === 'Activity') bgColor = 'bg-red-50';
-                else if (event.type === 'Flight') bgColor = 'bg-purple-50';
-                else if (event.type === 'Action' && event.action.includes('入住飯店')) bgColor = 'bg-green-50'; // 飯店用綠色
-
-                if (event.type === 'Transport' && event.steps && event.steps.length > 0) {
-                     const headerHtml = `
-                        <div class="flex-grow">
-                            <h4 class="text-xl font-bold text-gray-800 flex items-center">
-                                ${event.number} <span class="ml-2 text-sm font-normal text-gray-600 bg-white px-2 py-0.5 rounded border border-gray-200">${event.method}</span>
-                            </h4>
-                            <p class="text-sm text-gray-600 mt-1 font-medium flex items-center">
-                                <span class="mr-1">⏱️</span> ${event.duration}
-                            </p>
-                        </div>
-                        <svg class="w-6 h-6 text-gray-400 toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    `;
-                    const contentHtml = `<div class="pt-4 space-y-4">${event.steps.map((step, i) => renderTransportStep(step, index, event.steps.length, event.method, event.cost)).join('')}</div>`;
-                    cardContentHtml = `
-                        <div class="accordion-header cursor-pointer flex items-center" onclick="toggleDetails('${contentId}')">${headerHtml}</div>
-                        <div id="${contentId}" class="collapsible-content" style="max-height: 0px;">${contentHtml}</div>
-                    `;
-                } else {
-                    const detailsList = event.details ? event.details.map(d => `<li class="flex items-start text-gray-700 mb-1"><span class="text-red-400 mr-2">•</span>${d}</li>`).join('') : '';
-                    const locationClean = cleanLocationName(event.location);
-                    const headerHtml = `
-                        <div class="flex-grow">
-                            <h4 class="text-xl font-bold text-gray-900">${event.action}</h4>
-                            ${locationClean ? `<p class="text-sm text-gray-600 mt-1 font-medium flex items-center"><span class="mr-1">📍</span>${locationClean}</p>` : ''}
-                        </div>
-                        ${detailsList ? `<svg class="w-6 h-6 text-gray-400 toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>` : ''}
-                    `;
-                    
-                    cardContentHtml = `
-                           <div class="accordion-header ${detailsList ? 'cursor-pointer' : ''} flex items-center" ${detailsList ? `onclick="toggleDetails('${contentId}')"` : ''}>${headerHtml}</div>
-                           ${detailsList ? `<div id="${contentId}" class="collapsible-content" style="max-height: 0px;"><ul class="mt-3 pl-2 border-t border-gray-200 pt-2">${detailsList}</ul></div>` : ''}
-                    `;
-                }
-
-                html += `
-                    <div class="timeline-item group" id="timeline-item-${index}">
-                        <div class="timeline-icon group-hover:scale-110 transition-transform bg-white">
-                            ${iconSvg}
-                        </div>
-                        <!-- 時間框現在位於卡片內部 -->
-                        <div class="timeline-content-card ${bgColor} p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md ${isImportant}">
-                             <div class="timeline-time-box shadow-sm border border-yellow-200">
-                                 ${event.time}
-                            </div>
-                            ${cardContentHtml}
-                        </div>
-                    </div>
-                `;
-            });
-
-            html += `</div>`;
-            contentDiv.innerHTML = html;
-            contentDiv.classList.add('show');
-            
-            // 修正：在內容渲染完成後，計算並設置時間軸線的高度
-            const lastItem = document.getElementById(`timeline-item-${dayData.events.length - 1}`);
-            if (lastItem) {
-                const line = document.getElementById(`timeline-line-${dayData.day}`);
-                // 計算到最後一個 icon 中央底部的位置
-                const height = lastItem.offsetTop + 24; 
-                line.style.height = `${height}px`;
-            }
-        }
-
-        function renderSidebar() {
-            const sidebarNav = document.getElementById('sidebar');
-            
-            // 【修正 1】新增回到首頁按鈕 (Day 0)
-            let itemsHtml = `
-                <div class="sidebar-item active" onclick="switchDay(0)" id="sidebar-item-home">
-                    <div class="sidebar-icon-container text-red-600">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    </div>
-                    <div class="sidebar-text">
-                        <!-- 強制使用紅色來凸顯 -->
-                        <div class="sidebar-text-day" style="font-size:1.1rem; font-weight:800; color: #b91c1c;">回到首頁</div>
-                        <div class="sidebar-text-date text-gray-500">總覽 / 封面</div>
-                    </div>
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  ${isP1 ? `<span class="px-1.5 py-0.5 bg-cyan-500 text-slate-950 font-black text-[11px] rounded shadow-[0_0_8px_rgba(0,210,255,0.7)]">葉</span>` : ''}
+                  ${isP2 ? `<span class="px-1.5 py-0.5 bg-emerald-400 text-slate-950 font-black text-[11px] rounded shadow-[0_0_8px_rgba(0,255,102,0.7)]">林</span>` : ''}
+                  ${isWinner
+                    ? `<span class="ml-1 px-2 py-0.5 bg-amber-400 text-slate-950 font-black text-xs rounded animate-bounce">👑 當選</span>`
+                    : `<span class="ml-1 px-1.5 py-0.5 bg-slate-800 text-slate-400 text-[11px] rounded border border-slate-600">點選當選</span>`
+                  }
                 </div>
-                <div class="border-t border-red-100 mx-4 my-2"></div>
-            `;
+              </div>
 
-            const dayItemsHtml = itineraryData.map((data, index) => {
-                const dayNum = index + 1;
-                // 原本的 switchDay(${dayNum}) 不變
-                 return `
-                    <div class="sidebar-item" onclick="switchDay(${dayNum})" id="sidebar-item-${dayNum}">
-                        <div class="sidebar-icon-container text-gray-600">
-                            <span class="font-bold text-lg">${dayNum}</span>
-                        </div>
-                        <div class="sidebar-text">
-                            <div class="sidebar-text-day">DAY ${dayNum}</div>
-                            <div class="sidebar-text-date">${data.date}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            sidebarNav.innerHTML = itemsHtml + dayItemsHtml;
-        }
+              ${state.editMode ? `
+                <div class="mt-2 pt-1.5 border-t border-slate-700/80 flex items-center justify-end gap-2">
+                  <button type="button"
+                    class="edit-pick-btn text-[11px] px-2 py-0.5 rounded font-bold border ${isP1 ? 'bg-cyan-400 text-slate-950 border-white' : 'bg-cyan-950 text-cyan-300 border-cyan-500'}"
+                    data-county-id="${county.id}" data-player="p1" data-candidate="${cand.name}">
+                    ${isP1 ? '✓ 葉秉杰預測' : '+ 設為葉預測'}
+                  </button>
+                  <button type="button"
+                    class="edit-pick-btn text-[11px] px-2 py-0.5 rounded font-bold border ${isP2 ? 'bg-emerald-400 text-slate-950 border-white' : 'bg-emerald-950 text-emerald-300 border-emerald-500'}"
+                    data-county-id="${county.id}" data-player="p2" data-candidate="${cand.name}">
+                    ${isP2 ? '✓ 林學淵預測' : '+ 設為林預測'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
 
-        function switchDay(dayNum) {
-            const contentDiv = document.getElementById('itinerary-content');
-            const header = document.getElementById('main-header');
-            
-            // 1. 重設所有側邊欄項目為非活躍狀態
-            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+        card.innerHTML = `
+          <div>
+            <!-- Card Header -->
+            <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-700">
+              <div class="flex items-center gap-2">
+                <span class="font-arcade text-xs text-amber-300 bg-slate-950 border border-amber-500/50 px-1.5 py-0.5 rounded">
+                  #${String(county.order).padStart(2, '0')}
+                </span>
+                <h3 class="text-lg font-black text-white tracking-wide">${county.name}</h3>
+                <span class="text-[11px] text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">${county.tier}</span>
+              </div>
+              <div>${statusTag}</div>
+            </div>
 
-            // 【修正 2】處理 Day 0 (回到首頁) 邏輯
-            if (dayNum === 0) {
-                if(header) {
-                    header.style.display = 'block';
-                    // 確保標題置中時不受內容高度影響，這裡讓 main 容器保持 Flex 狀態
-                    // 已經在 CSS .main-container 中實現了
-                }
-                contentDiv.classList.remove('show');
-                contentDiv.innerHTML = '';
-                const homeItem = document.getElementById('sidebar-item-home');
-                if (homeItem) homeItem.classList.add('active');
-            } else {
-                // 處理一般日期行程 (Day 1, 2, ...) 邏輯
-                if(header) {
-                    header.style.display = 'none';
-                }
-                
-                const dayData = itineraryData.find((d, i) => i + 1 === dayNum);
-                
-                if (dayData) {
-                    document.getElementById(`sidebar-item-${dayNum}`).classList.add('active');
-                    renderItinerary(dayData);
-                }
-            }
-            
-            currentDay = dayNum;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+            <!-- Prediction Summary Strip -->
+            <div class="grid grid-cols-2 gap-1.5 mb-2.5 text-xs">
+              <div class="bg-cyan-950/60 border border-cyan-500/40 rounded px-2 py-1 flex items-center justify-between">
+                <span class="text-cyan-300 font-bold">🔵 葉：</span>
+                <span class="text-white font-bold truncate ml-1">${county.p1Pick || '未選擇'}</span>
+              </div>
+              <div class="bg-emerald-950/60 border border-emerald-500/40 rounded px-2 py-1 flex items-center justify-between">
+                <span class="text-emerald-300 font-bold">🟢 林：</span>
+                <span class="text-white font-bold truncate ml-1">${county.p2Pick || '未選擇'}</span>
+              </div>
+            </div>
 
-        // =================================================================
-        // 4. 楓葉特效
-        // =================================================================
-        function createMapleLeaf() {
-            const container = document.getElementById('maple-fall-container');
-            if(!container) return;
-            const leaf = document.createElement('div');
-            leaf.className = 'maple-leaf';
-            leaf.style.left = Math.random() * 100 + 'vw';
-            const size = 10 + Math.random() * 15;
-            leaf.style.width = size + 'px';
-            leaf.style.height = size + 'px';
-            leaf.style.backgroundColor = ['#e53e3e', '#dd6b20', '#f6ad55', '#fed7d7'][Math.floor(Math.random() * 4)];
-            
-            const duration = 10 + Math.random() * 10;
-            leaf.style.animationDuration = duration + 's';
-            leaf.style.animationName = 'fall' + Math.floor(Math.random() * 2);
-            
-            container.appendChild(leaf);
-            setTimeout(() => leaf.remove(), duration * 1000);
-        }
+            <!-- Candidates Stack -->
+            <div class="space-y-2">
+              ${candidatesHTML}
+            </div>
+          </div>
 
-        function startMapleFall() {
-            // Initial leaves
-            for (let i = 0; i < 20; i++) setTimeout(createMapleLeaf, Math.random() * 3000);
-            // Continuous loop
-            setInterval(() => {
-                const count = Math.floor(Math.random() * leafCountMultiplier) + 1;
-                for(let i=0; i<count; i++) createMapleLeaf();
-            }, 800);
-        }
+          ${county.note ? `
+            <div class="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-amber-300/90 flex items-center gap-1">
+              <span>💡</span>
+              <span>${county.note}</span>
+            </div>
+          ` : ''}
+        `;
 
-        function handleOrientation(event) {
-            const x = event.gamma; 
-            if (x !== null) {
-                gravityX = x * 2; 
-                leafCountMultiplier = Math.abs(x) > 15 ? 3 : 1;
-                document.documentElement.style.setProperty('--wind-x', `${gravityX}vw`);
-            }
-        }
-        
-        function handleMouseMove(event) {
-             const width = window.innerWidth;
-             const x = event.clientX;
-             const normalizedX = (x - width / 2) / (width / 2); // -1 to 1
-             const wind = normalizedX * 20; // Max 20vw wind
-             document.documentElement.style.setProperty('--wind-x', `${wind}vw`);
-        }
+        grid.appendChild(card);
+      });
 
-        // =================================================================
-        // 5. 初始化 (Initialize)
-        // =================================================================
-        function initializeApp() {
-            renderSidebar();
-            startMapleFall();
-            
-            // Add event listeners
-            if (window.DeviceOrientationEvent) {
-                window.addEventListener('deviceorientation', handleOrientation);
-            }
-            window.addEventListener('mousemove', handleMouseMove);
+      // Attach listeners
+      document.querySelectorAll('.candidate-select-row').forEach(row => {
+        row.addEventListener('click', e => {
+          const cid = row.getAttribute('data-county-id');
+          const cname = row.getAttribute('data-candidate-name');
+          handleCandidateClick(cid, cname, e);
+        });
+      });
 
-            // 【最終修正】載入時預設顯示首頁 (Day 0)
-            if (itineraryData.length > 0) {
-                setTimeout(() => switchDay(0), 50); 
-            }
-            
-            // Inject dynamic styles for wind
-            const mapleStyleSheet = document.createElement("style");
-            mapleStyleSheet.innerText = `
-                :root { --wind-x: 10vw; }
-                @keyframes fall0 {
-                    0% { transform: translateY(-10vh) rotateZ(0deg); opacity: 0; }
-                    10% { opacity: 1; }
-                    100% { transform: translateY(105vh) translateX(var(--wind-x)) rotateZ(720deg); opacity: 0; }
-                }
-                @keyframes fall1 {
-                    0% { transform: translateY(-10vh) rotateZ(180deg); opacity: 0; }
-                    10% { opacity: 1; }
-                    100% { transform: translateY(105vh) translateX(calc(var(--wind-x) * -0.5)) rotateZ(900deg); opacity: 0; } 
-                }
-            `;
-            document.head.appendChild(mapleStyleSheet);
-        }
+      document.querySelectorAll('.edit-pick-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const cid = btn.getAttribute('data-county-id');
+          const player = btn.getAttribute('data-player');
+          const cname = btn.getAttribute('data-candidate');
+          setPlayerPrediction(cid, player, cname);
+        });
+      });
+    }
 
-        // Run when DOM is ready
-        document.addEventListener('DOMContentLoaded', initializeApp);
+    // =========================================================================
+    // 10. Final K.O. Modal & Battle Report Summary
+    // =========================================================================
+    function openKOModal() {
+      const stats = calculateStats();
+      const modal = document.getElementById('ko-modal');
+      const headline = document.getElementById('ko-headline');
+      const p1Card = document.getElementById('ko-p1-card');
+      const p2Card = document.getElementById('ko-p2-card');
 
-    </script>
+      document.getElementById('ko-p1-score').textContent = stats.p1Score;
+      document.getElementById('ko-p2-score').textContent = stats.p2Score;
+      document.getElementById('ko-p1-detail').textContent = `共命中 ${stats.p1Score} 席（激戰區贏 ${stats.p1BattleHits} 席）`;
+      document.getElementById('ko-p2-detail').textContent = `共命中 ${stats.p2Score} 席（激戰區贏 ${stats.p2BattleHits} 席）`;
+
+      document.getElementById('ko-opened-stat').textContent = `${stats.openedCount} / 22 縣市`;
+      document.getElementById('ko-battle-stat').textContent = `葉秉杰 ${stats.p1BattleHits} 分 vs 林學淵 ${stats.p2BattleHits} 分`;
+      document.getElementById('ko-consensus-stat').textContent = `${stats.consensusHits} 席`;
+      document.getElementById('ko-upset-stat').textContent = `${stats.doubleMisses} 席`;
+
+      p1Card.classList.remove('ring-4', 'ring-amber-400', 'scale-105');
+      p2Card.classList.remove('ring-4', 'ring-amber-400', 'scale-105');
+
+      if (stats.p1Score > stats.p2Score) {
+        headline.textContent = '🏆 K.O.！葉秉杰（藍系）獲勝！';
+        p1Card.classList.add('ring-4', 'ring-amber-400', 'scale-105');
+      } else if (stats.p2Score > stats.p1Score) {
+        headline.textContent = '🏆 K.O.！林學淵（綠系）獲勝！';
+        p2Card.classList.add('ring-4', 'ring-amber-400', 'scale-105');
+      } else {
+        headline.textContent = '⚔️ DRAW GAME！雙方平手難分軒輊！';
+      }
+
+      sfx.playKO();
+      spawnExplosion(window.innerWidth * 0.3, window.innerHeight * 0.35, ['#00d2ff', '#ffd700', '#ffffff'], 60);
+      spawnExplosion(window.innerWidth * 0.7, window.innerHeight * 0.35, ['#00ff66', '#ffd700', '#ffffff'], 60);
+
+      modal.classList.remove('hidden');
+    }
+
+    function copyBattleReport() {
+      const stats = calculateStats();
+      let winnerLine = '戰況：雙方平手！';
+      if (stats.p1Score > stats.p2Score) winnerLine = '🏆 優勝者：葉秉杰（藍色系）';
+      if (stats.p2Score > stats.p1Score) winnerLine = '🏆 優勝者：林學淵（綠色系）';
+
+      const text = [
+        '🎮【決鬥吧 當選預測】2026全台22縣市長對決戰報',
+        `已開票進度：${stats.openedCount}/22 縣市`,
+        `🔵 葉秉杰（藍系）：${stats.p1Score} 分`,
+        `🟢 林學淵（綠系）：${stats.p2Score} 分`,
+        `🔥 激戰分歧區比數：葉 ${stats.p1BattleHits} vs 林 ${stats.p2BattleHits}`,
+        winnerLine
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const fb = document.getElementById('copy-feedback');
+      fb.textContent = '✅ 戰報已複製到剪貼簿，快貼給朋友看誰贏誰輸！';
+      sfx.playBlip();
+      setTimeout(() => { fb.textContent = ''; }, 3000);
+    }
+
+    // =========================================================================
+    // 11. Event Bindings & Initialization
+    // =========================================================================
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        sfx.playBlip();
+        state.filter = tab.getAttribute('data-filter');
+
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.remove('bg-amber-400', 'text-slate-950', 'font-black');
+          t.classList.add('bg-slate-800', 'text-slate-200');
+        });
+        tab.classList.remove('bg-slate-800', 'text-slate-200', 'text-pink-300', 'text-cyan-200');
+        tab.classList.add('bg-amber-400', 'text-slate-950', 'font-black');
+
+        renderCounties();
+      });
+    });
+
+    document.getElementById('toggle-sound-btn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state.soundEnabled ? '音效 ON' : '音效 OFF';
+      if (state.soundEnabled) sfx.playBlip();
+    });
+
+    document.getElementById('toggle-crt-btn').addEventListener('click', () => {
+      state.crtEnabled = !state.crtEnabled;
+      document.getElementById('crt-overlay').style.display = state.crtEnabled ? 'block' : 'none';
+      sfx.playBlip();
+    });
+
+    function toggleEditMode(forceState) {
+      state.editMode = typeof forceState === 'boolean' ? forceState : !state.editMode;
+      const banner = document.getElementById('edit-mode-banner');
+      const btn = document.getElementById('toggle-edit-btn');
+      if (state.editMode) {
+        banner.classList.remove('hidden');
+        btn.textContent = '✅ 結束編輯預測';
+        btn.classList.replace('bg-amber-600', 'bg-emerald-400');
+      } else {
+        banner.classList.add('hidden');
+        btn.textContent = '✏️ 編輯預測名單';
+        btn.classList.replace('bg-emerald-400', 'bg-amber-600');
+      }
+      sfx.playBlip();
+      renderCounties();
+    }
+
+    document.getElementById('toggle-edit-btn').addEventListener('click', () => toggleEditMode());
+    document.getElementById('done-edit-btn').addEventListener('click', () => toggleEditMode(false));
+
+    // Simulate Random Results for fun/testing
+    document.getElementById('simulate-btn').addEventListener('click', () => {
+      state.counties.forEach(c => {
+        // Weight towards P1/P2 picks slightly for dramatic arcade showdown, with chance of upset
+        const pool = [...c.candidates.map(x => x.name)];
+        if (c.p1Pick) pool.push(c.p1Pick, c.p1Pick);
+        if (c.p2Pick) pool.push(c.p2Pick, c.p2Pick);
+        c.winner = pool[Math.floor(Math.random() * pool.length)];
+      });
+      triggerScreenShake();
+      triggerFlash('rgba(255, 215, 0, 0.35)');
+      spawnExplosion(window.innerWidth / 2, window.innerHeight / 2, ['#00d2ff', '#00ff66', '#ffd700', '#ff2a85'], 75);
+      document.getElementById('banner-title').textContent = '🎲 全台 22 縣市隨機開票模擬完成！';
+      document.getElementById('banner-sub').textContent = '點擊「結算總分 (FINAL K.O.)」查看完整勝負戰報！';
+      updateHUD();
+      renderCounties();
+      sfx.playKO();
+    });
+
+    document.getElementById('reset-results-btn').addEventListener('click', () => {
+      state.counties.forEach(c => { c.winner = null; });
+      sfx.playBlip();
+      document.getElementById('banner-title').textContent = '🔄 已重置所有開票結果，準備重新決鬥！';
+      document.getElementById('banner-sub').textContent = '點擊任意縣市候選人即可開始計分對決';
+      document.getElementById('p1-status-text').textContent = '待機蓄力中...';
+      document.getElementById('p2-status-text').textContent = '待機蓄力中...';
+      updateHUD();
+      renderCounties();
+    });
+
+    document.getElementById('final-ko-btn').addEventListener('click', openKOModal);
+    document.getElementById('close-ko-modal').addEventListener('click', () => {
+      document.getElementById('ko-modal').classList.add('hidden');
+      sfx.playBlip();
+    });
+    document.getElementById('continue-battle-btn').addEventListener('click', () => {
+      document.getElementById('ko-modal').classList.add('hidden');
+      sfx.playBlip();
+    });
+    document.getElementById('copy-summary-btn').addEventListener('click', copyBattleReport);
+
+    // Initial Render
+    updateHUD();
+    renderCounties();
+  </script>
 </body>
 </html>
